@@ -1,20 +1,22 @@
 # Suivi
 
 ## État
-v0.1.0 prête, pas encore en ligne : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
+v0.1.0 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
 
 ## Décisions
 - Pas de Match : réservé à Gamelist.
 - Comme Watchlist : pas de compte, un prénom et un lien d'invitation qui vaut mot de passe, avis en trois niveaux, même style.
 - « Pour toi » en deux vues, par style et par auteur, dès un livre aimé. Chaque rangée dit quel livre l'explique.
+- Logo : livre ouvert jaune, marque-page blanc.
 - Projet Firebase séparé de celui de Watchlist.
 - Commun extrait dans `core/`, ici. Watchlist n'est pas touchée : elle est utilisée, et la convertir n'apporterait rien de visible.
 - Deux catalogues : Open Library (sans clé : styles, auteurs, popularité) et Google Livres (clé du groupe, facultative : résumés français, parutions récentes).
 
 ## Contraintes
 - Google Livres : 1 000 demandes par jour pour la clé. Les fiches sont gardées 30 jours sur le téléphone.
+- Open Library est lent (2 à 10 s) : premières listes livrées dans `public/depart.json`, et ce qui est gardé sur le téléphone s'affiche d'abord, puis se rafraîchit.
 - Open Library : une demande par seconde, respectée dans `src/lib/catalog.js`.
 - Il n'existe pas de liste gratuite des nouveautés françaises : « Nouveautés » = paru depuis moins de trois ans, traduit ou écrit en français, et déjà lu sur Open Library.
 
 ## Prochaine étape
-Vérifier les deux catalogues avec de vraies réponses (testés seulement avec des réponses simulées), mettre en ligne, créer le groupe.
+Créer le groupe et essayer sur de vrais téléphones. Ajouter la clé Google Livres, puis vérifier ses vraies réponses : seul Open Library a été testé en réel.

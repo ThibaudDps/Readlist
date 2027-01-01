@@ -9,6 +9,7 @@ Petite appli installable (Android, iPhone) pour partager ses lectures entre proc
 - `npm run dev` : développer. `npm run demo` : version avec données d'exemple, dans `dist-demo`.
 - `npm test` : tests unitaires. `node tests/demo.mjs` : parcours de la démo.
 - `node tests/e2e.mjs` : deux téléphones, avec l'émulateur Firestore lancé sur le port 8085 et `firestore.rules`.
+- `npm run depart` : refaire `public/depart.json`, les listes affichées à la première ouverture. À relancer si une requête de `listing` change (la clé change avec).
 - `CHROME` : chemin du navigateur pour ces deux parcours.
 
 ## Règles
@@ -17,5 +18,5 @@ Petite appli installable (Android, iPhone) pour partager ses lectures entre proc
 - Ne pas changer `keyOf` (`src/lib/books.js`) : c'est la clé de tous les livres enregistrés.
 - Watchlist vit sur la même adresse web : tout stockage local porte `APP.id`.
 - Jamais de clé Google Livres ni de code de groupe dans le dépôt : il est public.
-- Toute fonction exportée par `src/lib/catalog.js` existe aussi dans `src/demo/index.js`.
+- Toute fonction de `src/lib/catalog.js` appelée par un écran existe aussi dans `src/demo/index.js`.
 - Interface sobre : fond sombre, accent jaune, peu de texte, échelle unique en haut de `core/base.css`. Rien ne bouge sous le doigt.

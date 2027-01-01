@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keyOf, stylesOf, fromOL, fromGoogle, listGoogle, unique, weave, peopleIn, plain, french } from '../src/lib/books.js';
+import { keyOf, tidy, relevant, ofStyle, STYLES, stylesOf, fromOL, fromGoogle, listGoogle, unique, weave, peopleIn, plain, french } from '../src/lib/books.js';
 import { topAuthors, topStyles } from '../src/lib/taste.js';
 import { level, liked } from '../core/levels.js';
 import { since } from '../core/since.js';
@@ -63,3 +63,16 @@ test('journal des versions et démo cohérents', () => {
   for (const l of Object.values(SEED.libs)) for (const [k, x] of Object.entries(l)) assert.equal(k, x.t.k);
 });
 test('langue du résumé', () => { assert.ok(french('Le héros est dans la ville')); assert.ok(!french('The hero is in the city of his father')); });
+test('vraies réponses d’Open Library : mentions d’édition, noms non latins, styles anecdotiques', () => {
+  assert.equal(tidy('1984 (Illustré et Annoté)'), '1984'); assert.equal(tidy('Dune - Collector'), 'Dune'); assert.equal(tidy('Death Note - Tome 2'), 'Death Note - Tome 2');
+  const t = fromOL({ ...ol, title: 'Le crime et le châtiment', author_name: ['Фёдор Достоевский'], author_alternative_name: ['Fyodor Dostoyevsky', 'Dostoevsky, Fyodor', 'Fédor Dostoïevski', 'F. Dostoïevski'] });
+  assert.equal(t.au, 'Fédor Dostoïevski'); assert.match(t.k, /_dostoievski$/);
+  const noisy = [...Array(9).fill('Science fiction'), 'Comic books, strips'];
+  assert.deepEqual(stylesOf(noisy), ['sf']);
+  const polar = STYLES.find((s) => s.id === 'polar'), bd = STYLES.find((s) => s.id === 'bd'), l = [{ k: 1, ti: 'A', g: ['sf', 'polar'] }, { k: 2, ti: 'B', g: ['polar'] }, { k: 3, ti: 'C', g: ['sf', 'bd'] }];
+  assert.deepEqual(ofStyle(l, polar).map((x) => x.k), [2, 1]); assert.deepEqual(ofStyle(l, bd), []);
+});
+test('recherche : les notices hors sujet partent, sauf s’il n’y a qu’elles', () => {
+  const l = [{ ti: 'Pars vite et reviens tard', au: 'Fred Vargas' }, { ti: '1500 mots par heure', au: 'X' }, { ti: 'Shining', alt: 'The Shining', au: 'Stephen King' }];
+  assert.equal(relevant(l, 'pars vite').length, 1); assert.equal(relevant(l, 'the shining king')[0].ti, 'Shining'); assert.equal(relevant(l, 'zzz').length, 3);
+});

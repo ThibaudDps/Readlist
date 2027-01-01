@@ -16,20 +16,17 @@ const run = async (mode, fn) => {
   });
 };
 const flying = new Map();
-/** Renvoie la valeur fraîche si possible, sinon la dernière version gardée en local. Une même demande en cours n'est faite qu'une fois. */
-export function cached(key, maxAgeMs, load) {
-  if (!flying.has(key)) flying.set(key, get(key, maxAgeMs, load).finally(() => flying.delete(key)));
-  return flying.get(key);
-}
-async function get(key, maxAgeMs, load) {
+/**
+ * Ce qui est déjà sur le téléphone s'affiche tout de suite. S'il est périmé, on le rafraîchit derrière, pour la fois d'après.
+ * seed : de quoi remplir l'écran la toute première fois (valeur ou promesse), rafraîchi de la même façon.
+ */
+export async function cached(key, maxAgeMs, load, seed) {
   const hit = await run('readonly', (s) => s.get(key)).catch(() => null);
   if (hit && Date.now() - hit.at < maxAgeMs) return hit.v;
-  try {
-    const v = await load();
-    run('readwrite', (s) => s.put({ v, at: Date.now() }, key)).catch(() => {});
-    return v;
-  } catch (e) {
-    if (hit) return hit.v;
-    throw e;
-  }
+  const old = hit ? hit.v : await seed;
+  if (!flying.has(key)) flying.set(key, load().then((v) => { run('readwrite', (s) => s.put({ v, at: Date.now() }, key)).catch(() => {}); return v; }).finally(() => flying.delete(key)));
+  const now = flying.get(key);
+  if (old == null) return now;
+  now.catch(() => {});
+  return old;
 }

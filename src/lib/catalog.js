@@ -1,7 +1,7 @@
 // Catalogue réel. Open Library (sans clé) : styles, auteurs, popularité, une fiche par œuvre.
 // Google Livres (clé du groupe, 1 000 demandes par jour) : résumés français et parutions récentes.
 import { cached } from '../../core/cache.js';
-import { STYLES, french, fromGoogle, keyOf, listGoogle, listOL, norm, peopleIn, plain, unique, weave } from './books.js';
+import { STYLES, french, fromGoogle, keyOf, listGoogle, listOL, norm, ofStyle, peopleIn, plain, relevant, unique, weave } from './books.js';
 
 const D = 864e5, LIMIT = 24;
 let key = null;
@@ -14,12 +14,14 @@ async function json(url) {
 }
 // Open Library demande de ne pas dépasser une requête par seconde.
 let turn = Promise.resolve(), last = 0;
-const ol = (path, params) => {
+const ol = (path, params, tries = 2) => {
   const go = turn.then(async () => { const wait = last + 1000 - Date.now(); if (wait > 0) await new Promise((r) => setTimeout(r, wait)); last = Date.now(); });
   turn = go;
-  return go.then(() => json(`https://openlibrary.org${path}${params ? `?${new URLSearchParams(params)}` : ''}`));
+  // Il répond parfois 503 quand il est chargé : on insiste deux fois avant d'abandonner.
+  return go.then(() => json(`https://openlibrary.org${path}${params ? `?${new URLSearchParams(params)}` : ''}`))
+    .catch((e) => { if (!tries || !(e.status === 429 || e.status >= 500)) throw e; return new Promise((r) => setTimeout(r, 1500)).then(() => ol(path, params, tries - 1)); });
 };
-const FIELDS = 'key,title,author_name,author_key,first_publish_year,cover_i,subject,ratings_average,ratings_count,editions,editions.key,editions.title,editions.cover_i,editions.language';
+const FIELDS = 'key,title,author_name,author_key,author_alternative_name,first_publish_year,cover_i,subject,ratings_average,ratings_count,editions,editions.key,editions.title,editions.cover_i,editions.language';
 const works = async (q, opt) => (await ol('/search.json', { q, lang: 'fr', fields: FIELDS, limit: LIMIT, ...opt })).docs;
 const google = (path, params, k = key) => json(`https://www.googleapis.com/books/v1/volumes${path}?${new URLSearchParams({ ...params, key: k })}`);
 const volumes = async (q, max = 20) => (await google('', { q, langRestrict: 'fr', printType: 'books', maxResults: max })).items ?? [];
@@ -45,22 +47,27 @@ async function both(a, b) {
 }
 export const search = (q) => cached(`q:${Boolean(key)}:${norm(q)}`, D, async () => {
   const [g, o] = await both(key ? volumes(q).then(listGoogle) : [], works(q.replace(/[:"()[\]{}^~*?\\/]/g, ' ')).then(listOL));
-  const titles = weave(g, o);
+  // Open Library compte une traduction anglaise comme une œuvre à part : les éditions françaises passent devant.
+  const titles = weave(g, relevant([...o.filter((t) => t.fr), ...o.filter((t) => !t.fr)], q));
   return { titles, people: peopleIn(titles, q) };
 });
 
 const SORT = { popular: 'readinglog', best: 'rating', recent: 'new' };
-/** Livres qui existent en français, par style et par année. */
-export const browse = ({ style, from, to, sort = 'popular', page = 1 }) => {
+/** Livres qui existent en français, par style et par année : la clé de la liste et de quoi la charger. */
+export function listing({ style, from, to, sort = 'popular', page = 1 }) {
   const s = STYLES.find((x) => x.id === style), year = new Date().getFullYear();
-  const q = ['language:fre', s && `subject:(${s.q.map(quote).join(' OR ')})`,
+  const q = ['language:fre', s && `subject:(${s.q.map(quote).join(' OR ')})${s.no ? ` NOT subject:(${s.no.map(quote).join(' OR ')})` : ''}`,
     (from || to || sort === 'recent') && `first_publish_year:[${from ?? '*'} TO ${Math.min(to ?? year, year)}]`,
     sort === 'recent' && 'readinglog_count:[3 TO *]'].filter(Boolean).join(' ');
-  return cached(`b1:${q}:${sort}:${page}`, 3 * D, async () => {
-    const list = listOL(await works(q, { sort: SORT[sort], page }));
-    return s ? list.map((t) => ({ ...t, g: [s.id, ...t.g.filter((g) => g !== s.id && g !== 'roman')].slice(0, 3) })) : list;
-  });
-};
+  return {
+    key: `b1:${q}:${sort}:${page}`,
+    load: async () => { const list = listOL(await works(q, { sort: SORT[sort], page, ...(s && { limit: 50 }) })); return s ? ofStyle(list, s) : list; },
+  };
+}
+// Open Library met jusqu'à dix secondes à répondre : les premières listes sont livrées avec l'appli (npm run depart).
+let first;
+const starter = () => (first ??= fetch('depart.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+export const browse = (opt) => { const { key: k, load } = listing(opt); return cached(k, 7 * D, load, starter().then((l) => l[k])); };
 /** Parus depuis moins de trois ans et déjà très lus. */
 export const fresh = async ({ style }) => (await browse({ style, from: new Date().getFullYear() - 2 })).filter((t) => t.p).slice(0, 10);
 

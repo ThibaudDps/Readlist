@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { launch, serve, phone, wait } from './lib.mjs';
 
 const PORT = 4412, URL0 = `http://localhost:${PORT}/`, dir = { v: '/tmp/rl-1' };
-const build = (out) => execSync(`npx vite build --outDir ${out} --emptyOutDir`, { env: { ...process.env, VITE_EMULATOR: '8085' }, stdio: 'pipe' });
+const build = (out) => { execSync(`npx vite build --outDir ${out} --emptyOutDir`, { env: { ...process.env, VITE_EMULATOR: '8085' }, stdio: 'pipe' }); fs.writeFileSync(`${out}/depart.json`, '{}'); }; // sans les listes livrées : tout passe par les réponses simulées
 build('/tmp/rl-1');
 const cl = fs.readFileSync('src/changelog.js', 'utf8');
 try { fs.writeFileSync('src/changelog.js', cl.replace('[\n', "[\n  { v: '9.9.9', items: ['Nouveauté de test.'] },\n")); build('/tmp/rl-2'); } finally { fs.writeFileSync('src/changelog.js', cl); }

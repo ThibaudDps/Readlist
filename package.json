@@ -5,7 +5,8 @@
     "dev": "vite",
     "build": "vite build",
     "demo": "vite build --mode demo",
-    "test": "node --test tests/unit.test.js"
+    "test": "node --test tests/unit.test.js",
+    "depart": "node tools/depart.mjs"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "^6.0.1",
