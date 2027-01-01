@@ -1,0 +1,28 @@
+{
+ "id": "./",
+ "name": "Readlist",
+ "short_name": "Readlist",
+ "description": "Des livres, à plusieurs.",
+ "lang": "fr",
+ "display": "standalone",
+ "background_color": "#131318",
+ "theme_color": "#131318",
+ "icons": [
+  {
+   "src": "logo-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "logo-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "logo-masque.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

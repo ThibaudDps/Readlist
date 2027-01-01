@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { keyOf, stylesOf, fromOL, fromGoogle, listGoogle, unique, weave, peopleIn, plain, french } from '../src/lib/books.js';
+import { topAuthors, topStyles } from '../src/lib/taste.js';
+import { level, liked } from '../core/levels.js';
+import { since } from '../core/since.js';
+import { CHANGELOG } from '../src/changelog.js';
+import { SEED } from '../src/demo/index.js';
+
+const ol = { key: '/works/OL893415W', title: 'Dune', author_name: ['Frank Herbert'], author_key: ['OL79034A'], first_publish_year: 1965, cover_i: 11, subject: ['Science fiction', 'Dune (Imaginary place), fiction', 'Fiction, science fiction, general'], ratings_average: 4.31, ratings_count: 900 };
+const gb = { id: 'abc', volumeInfo: { title: 'Dune', subtitle: 'Le cycle', authors: ['Frank Herbert'], publishedDate: '2012-11-22', categories: ['Fiction / Science Fiction / General'], imageLinks: { thumbnail: 'x' } } };
+
+test('clé : les deux catalogues et les éditions tombent sur le même livre', () => {
+  assert.equal(fromOL(ol).k, 'dune_herbert');
+  assert.equal(fromGoogle(gb).k, 'dune_herbert');
+  assert.equal(keyOf('Dune (édition collector)', 'Frank Herbert'), 'dune_herbert');
+  assert.equal(keyOf("L'Étranger", 'Albert Camus'), 'l-etranger_camus');
+});
+test('clé : deux tomes ne se mélangent jamais', () => {
+  const naruto = (n) => fromGoogle({ id: n, volumeInfo: { title: 'Naruto', subtitle: `Tome ${n}`, authors: ['Masashi Kishimoto'] } });
+  assert.notEqual(naruto(1).k, naruto(2).k); assert.equal(naruto(2).ti, 'Naruto, Tome 2');
+  assert.notEqual(keyOf('One Piece (Tome 1)', 'Oda'), keyOf('One Piece (Tome 2)', 'Oda'));
+  assert.notEqual(keyOf('Astérix - Le Gaulois', 'Goscinny'), keyOf("Astérix - La Serpe d'or", 'Goscinny'));
+  // Firestore refuse les clés vides ou entourées de __ ; un titre non latin doit quand même en donner une.
+  assert.match(keyOf('1984', 'George Orwell'), /^1984_orwell$/);
+});
+test('Open Library : titre et couverture de l’édition française', () => {
+  const t = fromOL({ ...ol, title: 'The Left Hand', editions: { docs: [{ title: 'La Main gauche', cover_i: 22, language: ['fre'] }] } });
+  assert.equal(t.ti, 'La Main gauche'); assert.equal(t.p, 'o22'); assert.equal(t.v, 4.3); assert.equal(t.w, 'OL893415W');
+  assert.equal(fromOL({ ...ol, editions: { docs: [{ title: 'Duna', cover_i: 9, language: ['spa'] }] } }).ti, 'Dune');
+  assert.equal(fromOL({ ...ol, cover_i: -1 }).p, null);
+});
+test('Google Livres : notices sans auteur ni couverture écartées', () => {
+  assert.deepEqual(listGoogle([gb, { id: 'z', volumeInfo: { title: 'Revue' } }]).map((t) => t.k), ['dune_herbert']);
+  assert.equal(plain('<p>Un &amp; deux</p><b>Trois</b><br>fin'), 'Un & deux\nTrois\nfin');
+});
+test('fusion : une carte par livre, complétée par l’autre catalogue', () => {
+  const [t, ...rest] = weave([fromGoogle(gb)], [fromOL(ol)]);
+  assert.equal(rest.length, 0); assert.equal(t.gi, 'abc'); assert.equal(t.w, 'OL893415W'); assert.equal(t.ai, 'OL79034A'); assert.equal(t.y, 1965); assert.equal(t.p, 'gabc');
+  assert.equal(unique([fromOL(ol), fromOL(ol)]).length, 1);
+});
+test('styles : précis d’abord, « Roman » en dernier recours', () => {
+  assert.equal(stylesOf(ol.subject)[0], 'sf'); assert.deepEqual(stylesOf(['Fiction']), ['roman']); assert.deepEqual(stylesOf([]), []);
+  assert.ok(stylesOf(['Comics & Graphic Novels / Manga / General']).includes('manga'));
+});
+test('auteurs trouvés par leur nom', () => {
+  const l = [{ au: 'Fred Vargas', ai: null }, { au: 'Vargas Fred', ai: 'OL1A' }, { au: 'Mario Vargas Llosa', ai: null }, { au: 'Albert Camus', ai: null }];
+  assert.deepEqual(peopleIn(l, 'vargas').map((p) => p.n), ['Fred Vargas', 'Mario Vargas Llosa']); assert.equal(peopleIn(l, 'vargas')[0].i, 'OL1A');
+  assert.deepEqual(peopleIn(l, 'l’étranger'), []);
+});
+const e = (k, r, au, g, at = 1) => [k, { s: 'seen', r, at, d: null, t: { k, ti: k, au, g } }];
+test('pour toi : adoré pèse double, un style rejeté disparaît, le livre aimé explique', () => {
+  const lib = Object.fromEntries([e('a', 4, 'X', ['polar']), e('b', 5, 'Y', ['sf']), e('c', 1, 'Z', ['bio']), e('d', 4, 'X', ['polar', 'roman']), e('f', 0, 'N', ['bd'])]);
+  assert.deepEqual(topStyles(lib).map((s) => s.id), ['sf', 'polar']); assert.equal(topStyles(lib)[0].why[0].t.k, 'b');
+  assert.deepEqual(topAuthors(lib).map((a) => a.n), ['Y', 'X']);
+  assert.deepEqual(topStyles(Object.fromEntries([e('a', 4, 'X', ['roman'])])).map((s) => s.id), ['roman']);
+  assert.deepEqual(topStyles({}), []);
+  assert.deepEqual(liked(lib).map((x) => x.t.k), ['b', 'a', 'd']); assert.deepEqual([0, 2, 4, 5].map(level), [0, 1, 2, 3]);
+});
+test('journal des versions et démo cohérents', () => {
+  assert.deepEqual(since([{ v: '3', items: ['c'] }, { v: '2', items: ['b'] }, { v: '1', items: ['a'] }], '1'), ['c', 'b']);
+  assert.ok(CHANGELOG.every((c) => c.v && c.items.length));
+  for (const l of Object.values(SEED.libs)) for (const [k, x] of Object.entries(l)) assert.equal(k, x.t.k);
+});
+test('langue du résumé', () => { assert.ok(french('Le héros est dans la ville')); assert.ok(!french('The hero is in the city of his father')); });
