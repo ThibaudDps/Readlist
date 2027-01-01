@@ -1,0 +1,75 @@
+// Deux téléphones, un vrai Firestore (émulateur + firestore.rules), réponses d'Open Library et de Google simulées.
+// Lancer d'abord : java -jar cloud-firestore-emulator.jar --port 8085 --rules firestore.rules
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { launch, serve, phone, wait } from './lib.mjs';
+
+const PORT = 4412, URL0 = `http://localhost:${PORT}/`, dir = { v: '/tmp/rl-1' };
+const build = (out) => { execSync(`npx vite build --outDir ${out} --emptyOutDir`, { env: { ...process.env, VITE_EMULATOR: '8085' }, stdio: 'pipe' }); fs.writeFileSync(`${out}/depart.json`, '{}'); }; // sans les listes livrées : tout passe par les réponses simulées
+build('/tmp/rl-1');
+const cl = fs.readFileSync('src/changelog.js', 'utf8');
+try { fs.writeFileSync('src/changelog.js', cl.replace('[\n', "[\n  { v: '9.9.9', items: ['Nouveauté de test.'] },\n")); build('/tmp/rl-2'); } finally { fs.writeFileSync('src/changelog.js', cl); }
+
+const docs = Array.from({ length: 12 }, (_, i) => ({ key: `/works/OL${i}W`, title: `Livre ${i}`, author_name: [i % 2 ? 'Ana Impair' : 'Paul Pair'], author_key: [`OL${i % 2}A`], first_publish_year: 2000 + i, cover_i: -1, subject: ['Science fiction'], ratings_average: 4.26, ratings_count: 50 }));
+const asked = [];
+let down = false;
+function mock(u) {
+  asked.push(u);
+  if (u.pathname === '/search.json') {
+    const q = u.searchParams.get('q');
+    if (q.startsWith('key:')) return { docs: docs.filter((d) => q.includes(d.key)) };
+    if (q.startsWith('author_key:')) return { docs: docs.filter((d) => q.includes(d.author_key[0])) };
+    return { docs: +(u.searchParams.get('page') ?? 1) > 1 ? [] : docs };
+  }
+  if (u.pathname.startsWith('/works/')) return { description: { value: 'The story of a man and his book in the city.' } };
+  if (u.host === 'www.googleapis.com') return { items: [{ id: 'g0', volumeInfo: { title: 'Livre 0', authors: ['Paul Pair'], description: '<p>Le résumé est en français.</p>', pageCount: 321, publishedDate: '2011-05-04', industryIdentifiers: [{ type: 'ISBN_13', identifier: '9780000000000' }], previewLink: 'http://books.google.com/x', imageLinks: {} }, accessInfo: { viewability: 'PARTIAL' } }] };
+  return {};
+}
+const prep = async (b) => {
+  const p = await phone(await b.createBrowserContext());
+  await p.setRequestInterception(true);
+  p.on('request', (r) => {
+    const u = new URL(r.url());
+    if (/localhost|127\.0\.0\.1/.test(u.host) || !u.protocol.startsWith('http')) return r.continue().catch(() => {});
+    const bad = down || u.searchParams.get('key') === 'fausse';
+    return r.respond({ status: bad ? down ? 500 : 400 : 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(bad ? {} : mock(u)) });
+  });
+  return p;
+};
+const s = await serve(dir, PORT), b = await launch(), step = (m) => console.log('✓', m);
+const A = await prep(b), B = await prep(b);
+for (const p of [A, B]) p.setDefaultTimeout(10000);
+
+await A.goto(URL0); await A.tapText('Créer le groupe'); await A.type('#name', 'Club'); await A.tapText('Créer');
+await A.see('Qui es-tu'); await A.type('#prenom', 'Ana'); await A.tapText('Entrer'); await A.waitForSelector('#recherche');
+const link = A.url(); assert.match(link, /#g=[A-Za-z0-9]{22}$/);
+await B.goto(URL0); await B.tapText('invitation'); await B.type('#code', link); await B.tapText('Rejoindre'); await B.see('Ana'); await B.type('#prenom', 'Bea'); await B.tapText('Entrer'); await B.waitForSelector('#recherche'); step('groupe créé, rejoint avec le lien');
+
+await A.tapText('Livre 0', '.grid .open'); await A.see('en anglais'); await A.see('The story'); await A.goBack(); await wait(200); step('sans clé Google : fiche avec résumé anglais signalé');
+await A.tapText('Groupe et profil'); await A.tapText('Réglages'); await A.type('#cle', 'fausse'); await A.tapText('Enregistrer'); await A.see('Clé refusée');
+await A.evaluate(() => document.querySelector('#cle').select()); await A.type('#cle', 'bonne'); await A.tapText('Enregistrer'); await A.see('Enregistré'); await A.goBack(); await wait(300);
+await B.tapText('Livre 0', '.grid .open'); await B.see('Le résumé est en français'); await B.see('321 pages'); await B.see('Lire un extrait'); assert.ok(asked.some((u) => u.searchParams.get('key') === 'bonne')); step('clé vérifiée, puis partagée avec le groupe');
+
+await B.tapText('Recommander'); await B.tapText('Ana', '.pick button'); await B.type('#mot', 'Fonce'); await B.tapText('Envoyer'); await B.see('Envoyé à Ana'); await B.tapText('Terminé'); await wait(200); await B.goBack();
+await A.waitForSelector('nav i'); await A.tapText('Recos', 'nav button'); await A.see('Fonce'); await A.tapText('Livre 0', '.reco h3 button'); await A.tapText('Lu', '.acts button'); await A.tapText("J'ai adoré", '.rate button'); await wait(200); await A.goBack();
+await B.tapText('Recos', 'nav button'); await B.tapText('Envoyées', '.kinds button'); await B.see('a adoré'); step('reco envoyée, reçue, avis vu en retour');
+await A.tapText('Pour toi', '.kinds button'); await A.see('Science-fiction'); await A.see('comme Livre 0'); await A.waitForSelector('.rail .open');
+assert.ok(!(await A.$('.rail [aria-label^="Livre 0,"]')), 'livre lu recommandé'); await A.tapText('Par auteur', '.chip'); await A.see('Paul Pair'); await A.waitForSelector('.rail [aria-label^="Livre 2,"]'); assert.ok(!(await A.$('.rail [aria-label^="Livre 1,"]'))); step('recos par style et par auteur');
+
+await B.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await B.reload(); await B.waitForSelector('#recherche'); await wait(500);
+await B.setOfflineMode(true); down = true; s.close(); s.closeAllConnections();
+await B.reload(); await B.see('Hors ligne'); await B.tapText('Livre 0', '.grid .open'); await B.see('Le résumé est en français'); await B.tapText('À lire', '.acts button'); await wait(300); step('hors ligne : ouverture, fiche déjà vue, modification');
+down = false; const s2 = await serve(dir, PORT); await B.setOfflineMode(false);
+await A.tapText('Biblio', 'nav button'); await A.tapText('De qui'); await A.tapText('Bea', '.panel button'); await A.waitForSelector('.grid [aria-label^="Livre 0,"]', { timeout: 20000 }); step('retour du réseau : la modification arrive chez l’autre');
+
+dir.v = '/tmp/rl-2'; await B.evaluate(() => { localStorage.setItem('version', 'watchlist'); localStorage.setItem('watchlist', '{"g":"x"}'); document.dispatchEvent(new Event('visibilitychange')); });
+await B.see('Nouvelle version', 15000); await B.see('Nouveauté de test'); await B.tapText('Mettre à jour'); await wait(2500); await B.waitForSelector('#recherche');
+assert.deepEqual(await B.evaluate(() => [localStorage['readlist-version'], localStorage.version, localStorage.watchlist]), ['9.9.9', 'watchlist', '{"g":"x"}']); step('mise à jour dans l’appli, données de Watchlist sur la même adresse intactes');
+
+await A.tapText('Groupe et profil'); await A.tapText('Quitter le groupe'); await A.tapText('Quitter', '.leave button'); await A.tapText('invitation'); await A.type('#code', link); await A.tapText('Rejoindre'); await A.tapText('Ana', '.pick button'); await A.waitForSelector('#recherche'); step('quitter puis revenir');
+const base = 'http://127.0.0.1:8085/v1/projects/demo-app/databases/(default)/documents', st = async (u, o) => (await fetch(base + u, o)).status;
+assert.equal(await st('/groups'), 403); assert.equal(await st('/groups/abc'), 403); assert.equal(await st(`/groups/${'z'.repeat(22)}/recos?documentId=x`, { method: 'POST', body: '{"fields":{}}' }), 403);
+assert.equal(await st(`/groups/${link.slice(-22)}/autre`), 403); step('règles : groupes non listables, code invalide refusé');
+console.log('erreurs console', [A, B].map((p) => p.errors.filter((e) => !/Failed to load|ERR_|Could not reach/.test(e))));
+await b.close(); s2.close(); process.exit(0);
