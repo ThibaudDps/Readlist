@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { entry, guestOf, inside, namesake, others } from '../core/links.js';
 import { keyOf, kindOf, ofKind, thin, tidy, relevant, ofStyle, STYLES, stylesOf, fromOL, fromGoogle, listGoogle, unique, weave, peopleIn, plain, french } from '../src/lib/books.js';
 import { topAuthors, topStyles } from '../src/lib/taste.js';
 import { level, liked } from '../core/levels.js';
@@ -94,4 +95,12 @@ test('avatars : la série de l’appli ne croise jamais la première', async () 
   assert.equal(first.length, 12); assert.equal(Object.keys(SERIES).length, 6); assert.equal(new Set(all).size, 12);
   assert.deepEqual(all.filter((id) => first.includes(id)), []);
   assert.equal(letter('Élodie'), letter('eva')); assert.ok(letter(' thibaud')); assert.equal(letter('🦊'), undefined); assert.equal(letter(''), undefined);
+});
+test('liens entre applis : code, prénom et couleur, lisibles par une ancienne version', () => {
+  const g = 'A'.repeat(22), h = entry(g, { name: 'Zoé & Léo', color: 3, fond: 'c' });
+  assert.equal(h.match(/(?:g=|^)([A-Za-z0-9]{22})(?![A-Za-z0-9])/)[1], g); // la lecture du code dans store.js depuis la première version
+  assert.deepEqual(guestOf(h), { name: 'Zoé & Léo', color: 3, fond: 'c' });
+  assert.equal(guestOf(`#g=${g}`), null); assert.deepEqual(guestOf('#n=Ana&c=99'), { name: 'Ana', color: 0 });
+  assert.equal(inside({ g }), null); assert.equal(inside({ g, me: 'u1' }), g); assert.equal(inside(null), null);
+  assert.equal(namesake('ANA', [{ id: 'x', name: 'Ana ' }]).id, 'x'); assert.equal(others('readlist').length, 2);
 });

@@ -11,6 +11,8 @@ Une référence (`ref`) est ce qu'on stocke : `k` (clé), `ti` (titre), et les c
 
 Style : `base.css` (tailles, trois écarts `--s`, `--m`, `--l`) et `motion.css` (tous les mouvements), à importer dans cet ordre, puis la couleur `--hot` dans l'appli. `motion.js` déclenche les mouvements : tout changement d'écran passe par `open` et `back` de `store.js`, et une nouvelle icône reçoit son geste dans `motion.css` par son nom.
 
+Autres applis : `<OtherApps />` (`apps.jsx`, `links.js`, `logos/`), dans le profil. Seule exception à la règle du dessous : ces fichiers nomment les trois applis, et sont les mêmes partout, Watchlist comprise.
+
 Avis : `<Review first={…} />` (`review.jsx`), au-dessus des recos, fait noter à la chaîne ce qui est terminé. `first` : ouvert d'office tant qu'il n'y a rien à proposer.
 
 Ne rien mettre ici qui ne serve qu'à une appli. Toutes les applis vivent sur la même adresse (`thibauddps.github.io`) : tout stockage local doit porter `APP.id`.
