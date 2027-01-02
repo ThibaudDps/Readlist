@@ -44,6 +44,8 @@ nav i{position:absolute;top:4px;left:calc(50% + 7px);min-width:16px;height:16px;
 .chip .icon{margin-right:-6px;opacity:.6}.chip[aria-pressed=true]{color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}.chip.solid{background:var(--hot-ink);color:var(--ink)}.panel .chip{background:var(--up2)}
 .field{display:grid;gap:8px;font-size:14px;font-weight:600}.field small{font-weight:500;color:var(--soft)}
 .field input,.field textarea,.search{width:100%;min-height:var(--h);border-radius:var(--r);border:0;background:var(--up);padding:10px 14px;font-weight:500}.field textarea{resize:vertical}::placeholder{color:var(--soft);opacity:1}
+.rename{position:relative;min-height:var(--h);align-items:center}.rename>*{grid-area:1/1}.rename span{display:flex;align-items:center;gap:var(--s);min-width:0;font-size:17px}.rename b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rename .icon{color:var(--hot)}
+.rename input{font-size:17px;cursor:pointer}.rename input:not(:focus){opacity:0}.rename:focus-within span{visibility:hidden}
 .field.line{grid-template-columns:auto 1fr;align-items:center;gap:14px}
 .search{display:flex;align-items:center;padding:0}.search label{flex:1;min-width:0;min-height:var(--h);display:flex;align-items:center;gap:10px;padding-left:14px;color:var(--soft)}.search input{flex:1;min-width:0;align-self:stretch;background:none;border:0;outline:0;padding:0;color:var(--ink);appearance:none}.search input::-webkit-search-cancel-button{display:none}.search button{width:44px;min-height:44px;display:grid;place-items:center;color:var(--soft)}.search{outline:1px solid var(--hot)}.search:focus-within{outline-width:2px}
 
