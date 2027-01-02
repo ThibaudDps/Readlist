@@ -94,13 +94,13 @@ export function MeView() {
         </div>}
         <NameField id="mon-prenom" label="Prénom" value={m.name} max={20} save={(name) => saveMe({ name })} />
       </section>
-      <OtherApps />
       <section><h2>Mon groupe</h2>
         <NameField id="nom-groupe" label="Nom du groupe" pen value={group.value.name} max={30} save={(name) => saveGroup({ name })} />
         <ul class="people">{members.value.map((x) => <li key={x.id}><Avatar m={x} /><b>{x.name}</b>{x.id === m.id && <span class="soft">toi</span>}</li>)}</ul>
         {!DEMO && <><button class="big" onClick={invite}>Inviter</button>
           {sure ? <div class="leave" role="alert"><p>Quitter sur ce téléphone ? Tes listes restent dans le groupe. Il faudra le lien d'invitation pour revenir.</p><button class="ghost" onClick={() => setSure(false)}>Rester</button><button class="ghost bad" onClick={leave}>Quitter</button></div>
             : <button class="ghost bad" onClick={() => setSure(true)}>Quitter le groupe</button>}</>}</section>
+      <OtherApps />
       {!DEMO && <details class="fold"><summary>Réglages<Icon n="bas" /></summary>
         {APP.key && <KeyField k={APP.key} />}
         {!app && <p class="soft">{ios ? 'Installer : dans Safari, Partager puis « Sur l’écran d’accueil ».' : 'Installer : menu de Chrome, puis « Ajouter à l’écran d’accueil ».'}</p>}</details>}
