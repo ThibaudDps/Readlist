@@ -1,7 +1,8 @@
 import { render } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { APP } from '#app';
-import { DEMO, start, gid, group, me, error, online, toast, tab, stack, open, unread, leave, goTab, tabOrder } from './store.js';
+import { DEMO, start, gid, group, me, error, online, tab, stack, open, unread, leave, goTab, tabOrder } from './store.js';
+import { Snack } from './snack.jsx';
 import { news, watchUpdates, applyUpdate } from './update.js';
 import { Avatar, Mark, Solid, FilterView } from './ui.jsx';
 import { RecoView } from './recos.jsx';
@@ -30,7 +31,7 @@ export function launch(tabs, views) {
       </>
     );
   }
-  render(<><App /><News /><Toast /></>, document.getElementById('app'));
+  render(<><App /><News /><Snack /></>, document.getElementById('app'));
   start();
   navigator.storage?.persist?.().catch(() => {});
   if (import.meta.env.PROD && import.meta.env.MODE !== 'demo' && 'serviceWorker' in navigator) watchUpdates(`${import.meta.env.BASE_URL}sw.js`).catch(console.error);
@@ -48,7 +49,3 @@ function News() {
     </dialog>
   );
 }
-const Toast = () => {
-  const m = toast.value;
-  return <div class="toast" role="status">{m && <span>{m.text}{m.undo && <button onClick={() => { m.undo(); toast.value = null; }}>Annuler</button>}</span>}</div>;
-};

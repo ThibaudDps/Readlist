@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { APP } from '#app';
-import { cat, myLib, libs, others, setEntry, open, back } from '../../core/store.js';
-import { Icon, Toggle, Cover, Tile, Public, RateInput, Verdict, Avatar, Empty, Oops, Waiting, mark, useLoad, today } from '../../core/ui.jsx';
+import { cat, myLib, libs, others, open, back } from '../../core/store.js';
+import { Icon, Toggle, Cover, Tile, Public, RateInput, Verdict, Avatar, Empty, Oops, Waiting, mark, opine, useLoad } from '../../core/ui.jsx';
 import { styleName } from '../lib/books.js';
 import { authorOf, seriesOf, spread } from '../lib/taste.js';
 import { shops } from '../lib/shops.js';
@@ -21,11 +21,10 @@ function Actions({ t, onSeen }) {
 /** Mon avis : s'ouvre sur place et ne bouge plus. Donner un avis marque le livre comme lu. */
 function Review({ t, open: shown, onToggle }) {
   const e = myLib.value[t.k];
-  const rate = (r) => setEntry(t, !e || e.s === 'todo' ? { s: 'seen', d: today(), r } : { r });
   return (
     <div class="mine">
       <button class="head" aria-expanded={shown} onClick={onToggle}>Mon avis{!shown && e?.r > 0 && <Verdict r={e.r} mine />}<Icon n="bas" s={20} /></button>
-      {shown && <RateInput r={e?.r ?? 0} onRate={rate} />}
+      {shown && <RateInput r={e?.r ?? 0} onRate={(v) => opine(t, v)} />}
     </div>
   );
 }

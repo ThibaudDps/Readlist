@@ -25,7 +25,6 @@ button,a{transition:scale .22s var(--out),background-color .15s,color .15s}butto
 .ind::after{content:'';display:block;width:28px;height:3px;margin:auto;border-radius:0 0 3px 3px;background:var(--hot)}
 .ink{transition:translate .32s var(--out),width .32s var(--out)}
 [data-dir] main,[data-sub] .kinds~*{--from:24px;animation:m-side .26s var(--out)}[data-dir=prev] main,[data-sub=prev] .kinds~*{--from:-24px}
-.toast span{animation:m-toast .3s var(--pop)}
 
 /* Écrans : la couverture touchée devient la fiche, les autres écrans glissent */
 ::view-transition-group(*){animation-duration:.34s;animation-timing-function:var(--out)}
@@ -40,7 +39,7 @@ button,a{transition:scale .22s var(--out),background-color .15s,color .15s}butto
 ::view-transition-new(panel){animation:m-sheet .32s var(--out)}::view-transition-old(panel){animation:m-sheet .2s ease-in reverse both}
 
 @keyframes m-in{from{opacity:0}}@keyframes m-out{to{opacity:0}}@keyframes m-rise{from{opacity:0;transform:translateY(24px)}}@keyframes m-push{from{opacity:0;transform:translateX(48px)}}@keyframes m-sheet{from{transform:translateY(100%)}}
-@keyframes m-side{from{opacity:0;transform:translateX(var(--from))}}@keyframes m-toast{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes m-side{from{opacity:0;transform:translateX(var(--from))}}
 @keyframes m-off{from{transform:scale(.75)}}@keyframes m-open{from{transform:scaleX(.15)}55%{transform:scaleX(1.14)}}@keyframes m-ribbon{35%{transform:scaleY(1.22)}70%{transform:scaleY(.94)}}
 @keyframes m-drop{from{transform:translateY(-6px) scale(.8)}}@keyframes m-draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
 @keyframes m-beat{25%{transform:scale(1.28)}50%{transform:scale(.94)}75%{transform:scale(1.1)}}@keyframes m-up{30%{transform:rotate(-22deg) scale(1.12)}65%{transform:rotate(6deg)}}

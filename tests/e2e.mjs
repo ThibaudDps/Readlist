@@ -60,7 +60,7 @@ lag = new Promise((ok) => { free = ok; }); const under = () => A.evaluate(() => 
 await A.goto(URL0); await A.tapText('Livre 0', '.grid .open'); await A.see('The story'); await A.see('recherche du français'); await wait(500); const spot = await under(); if (process.env.SHOT) await A.screenshot({ path: `${process.env.SHOT}-1.png` });
 lag = null; free(); await A.see('Le résumé est en français'); await wait(300); assert.equal(await under(), spot, 'la suite a bougé'); assert.ok(!(await A.evaluate(() => document.body.innerText)).includes('en anglais')); if (process.env.SHOT) await A.screenshot({ path: `${process.env.SHOT}-2.png` }); await A.goBack(); await wait(200); step('résumé anglais d’abord, remplacé par le français sans rien déplacer');
 
-await B.tapText('Recommander'); await B.tapText('Ana', '.pick button'); await B.type('#mot', 'Fonce'); await B.tapText('Envoyer'); await B.see('Envoyé à Ana'); await B.tapText('Terminé'); await wait(200); await B.goBack();
+await B.tapText('Recommander'); await B.tapText('Ana', '.pick button'); await B.type('#mot', 'Fonce'); await B.tapText('Envoyer'); await B.see('Reco envoyée'); await B.tapText('Annuler', '.toast button'); await B.waitForSelector('#mot'); await B.tapText('Envoyer'); await B.see('Envoyé à Ana'); await B.tapText('Terminé'); await wait(200); await B.goBack();
 await A.waitForSelector('nav i'); await A.tapText('Recos', 'nav button'); await A.see('Fonce'); await A.tapText('Livre 0', '.reco h3 button'); await A.tapText('Lu', '.acts button'); await A.tapText("J'ai adoré", '.rate button'); await wait(200); await A.goBack();
 await B.tapText('Recos', 'nav button'); await B.tapText('Envoyées', '.kinds button'); await B.see('a adoré'); step('reco envoyée, reçue, avis vu en retour');
 await A.tapText('Pour toi', '.kinds button'); await A.see('Science-fiction'); await A.see('comme Livre 0'); await A.waitForSelector('.rail .open');
@@ -70,11 +70,12 @@ await B.tapText('Explorer', 'nav button'); for (const n of [3, 4, 5, 6, 7, 8, 9]
 await B.tapText('Recos', 'nav button'); await B.tapText('Pour toi', '.kinds button'); await B.waitForSelector('.views[open] .rate'); assert.ok(!(await B.$('.rail')));
 const queue = () => B.$$eval('.queue li>div>b', (l) => l.map((e) => e.textContent)), rateAt = (i) => B.evaluate((n) => document.querySelectorAll('.queue .rate')[n].lastElementChild.click(), i), box = () => B.$eval('.queue', (e) => e.offsetHeight);
 const were = await queue(), tall = await box(); assert.equal(were.length, 5); assert.ok(await B.$('.queue.more-below'));
+const quick = await B.evaluate(() => new Promise((ok) => { const li = document.querySelector('.queue li'), t = performance.now(), f = () => (li.isConnected ? requestAnimationFrame(f) : ok(performance.now() - t)); li.querySelector('.rate').lastElementChild.click(); f(); })); assert.ok(quick < 600, `avis trop lent : ${quick} ms`); await B.tapText('Annuler', '.toast button'); await wait(300);
 // Image par image : la carte suivante monte sans jamais revenir en arrière.
 const path = B.evaluate(() => new Promise((ok) => { const li = document.querySelectorAll('.queue li')[1], l = [], t = performance.now(); const f = () => { l.push(li.getBoundingClientRect().y); performance.now() - t < 1500 ? requestAnimationFrame(f) : ok(l); }; f(); }));
 await rateAt(0); const ys = await path; assert.ok(ys.every((y, i) => !i || y <= ys[i - 1] + 0.5), 'la liste a sauté'); assert.ok(ys.at(-1) < ys[0] - 50);
 assert.deepEqual((await queue()).slice(0, 4), were.slice(1)); assert.equal((await queue()).length, 5);
-await rateAt(0); await wait(150); await rateAt(1); await wait(1400); assert.deepEqual((await queue()).slice(0, 2), were.slice(3)); await B.waitForSelector('.views[open] ~ section .rail .open');
+await B.evaluate(() => { for (const i of [0, 1]) document.querySelectorAll('.queue .rate')[i].lastElementChild.click(); }); await wait(1400); assert.deepEqual((await queue()).slice(0, 2), were.slice(3)); await B.waitForSelector('.views[open] ~ section .rail .open');
 await B.tapText('Annuler', '.toast button'); await wait(300); assert.equal((await queue()).length, 5); assert.equal(await box(), tall); step('avis à la chaîne : la suivante prend la place, annuler, les recos ne sautent pas'); await B.tapText('Explorer', 'nav button');
 
 await B.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await B.reload(); await B.waitForSelector('#recherche'); await wait(500);

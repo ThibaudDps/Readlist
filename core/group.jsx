@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { guestOf, namesake } from './links.js';
 import { OtherApps } from './apps.jsx';
 import { APP } from '#app';
-import { DEMO, cat, group, gid, me, meId, members, addMe, saveMe, saveGroup, createGroup, join, leave, back, say } from './store.js';
+import { DEMO, cat, group, gid, me, meId, members, addMe, saveMe, saveGroup, createGroup, join, leave, back } from './store.js';
+import { say } from './snack.jsx';
 import { AVATARS } from './avatars.jsx';
 import { Icon, Avatar, Mark, drawing } from './ui.jsx';
 
@@ -61,7 +62,7 @@ function KeyField({ k: { id, label, help } }) {
     setBusy(true); setMsg('');
     try {
       if (v.trim() && !(await cat.checkKey(v.trim()))) setMsg('Clé refusée. Vérifie le copier-coller.');
-      else { saveGroup({ [id]: v.trim() }); say('Enregistré'); }
+      else { const old = group.value[id] ?? '', key = v.trim(); saveGroup({ [id]: key }); say('Enregistré', key !== old && (() => { saveGroup({ [id]: old }); set(old); })); }
     } catch { setMsg('Vérification impossible. Réessaie dans un instant.'); }
     setBusy(false);
   };
@@ -73,7 +74,7 @@ function KeyField({ k: { id, label, help } }) {
     Le champ est toujours là, invisible : sur iPhone, le clavier ne s'ouvre que si le doigt touche un vrai champ. */
 function NameField({ id, label, value, max, save, pen }) {
   const [v, set] = useState(value), now = useRef(), el = useRef();
-  now.current = () => { const t = v.trim(); if (!t) set(value); else if (t !== value) { save(t); say('Enregistré'); } };
+  now.current = () => { const t = v.trim(); if (!t) set(value); else if (t !== value) { save(t); say('Enregistré', () => save(value)); } };
   useEffect(() => { if (document.activeElement !== el.current) set(value); }, [value]); // changé par quelqu'un d'autre
   useEffect(() => () => now.current(), []);
   return <label class={pen ? 'field rename' : 'field'}>{pen ? <span><b>{v.trim() || value}</b><Icon n="crayon" s={20} /></span> : label}<input id={id} aria-label={pen && label} ref={el} value={v} maxLength={max} autocomplete="off" enterkeyhint="done" onInput={(e) => set(e.target.value)} onBlur={() => now.current()} onKeyDown={(e) => e.key === 'Enter' && e.target.blur()} /></label>;

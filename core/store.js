@@ -1,3 +1,4 @@
+import { hush, say } from './snack.jsx';
 import { signal, computed, effect, batch } from '@preact/signals';
 import { APP } from '#app';
 import * as real from '#catalog';
@@ -25,7 +26,6 @@ export const libs = signal({});
 export const recos = signal([]);
 export const error = signal(null);
 export const online = signal(navigator.onLine);
-export const toast = signal(null);
 
 export const members = computed(() => Object.entries(group.value?.members ?? {}).map(([id, m]) => ({ id, ...m })).sort((a, b) => a.at - b.at));
 export const me = computed(() => members.value.find((m) => m.id === meId.value) ?? null);
@@ -94,20 +94,18 @@ export function setEntry(t, patch) {
   const old = myLib.value[t.k];
   api.entry(meId.value, t.k, patch && { ...old, ...patch, t: slim(t), at: old?.at ?? patch?.at ?? Date.now() });
 }
-export function sendReco(t, to, msg) {
-  api.reco(rnd(12), { from: meId.value, to, t: slim(t), msg, at: Date.now(), open: {} });
+/** back : ce que l'écran remet en place si on annule l'envoi. */
+export function sendReco(t, to, msg, back) {
+  const id = rnd(12), r = { from: meId.value, to, t: slim(t), msg, at: Date.now(), open: {} };
+  api.reco(id, r); say('Reco envoyée', () => { hideReco(recos.value.find((x) => x.id === id) ?? { id, ...r })(true); back?.(); });
 }
 export const openReco = (r) => r.open?.[meId.value] || api.reco(r.id, { open: { [meId.value]: true } });
 /** Retire une reco de ma liste. Si je l'ai envoyée, ceux qui ne l'ont pas encore ouverte ne la verront plus. */
-export function dropReco(r) {
+function hideReco(r) {
   const ids = [meId.value, ...(r.from === meId.value ? r.to.filter((m) => !r.open?.[m] && !r.hide?.[m]) : [])];
-  const set = (on) => api.reco(r.id, { hide: Object.fromEntries(ids.map((m) => [m, on])) });
-  set(true); say('Reco supprimée', () => set(false));
+  return (on) => api.reco(r.id, { hide: Object.fromEntries(ids.map((m) => [m, on])) });
 }
-
-let tid;
-/** Message bref ; avec undo, un bouton « Annuler » et plus de temps pour le toucher. */
-export function say(text, undo) { toast.value = { text, undo }; clearTimeout(tid); tid = setTimeout(() => { toast.value = null; }, undo ? 5000 : 2600); }
+export function dropReco(r) { const set = hideReco(r); set(true); say('Reco supprimée', () => set(false)); }
 
 // Navigation : le bouton retour d'Android ferme l'écran du dessus.
 export const tab = signal(APP.home);
@@ -129,7 +127,7 @@ const settle = (d, j) => {
   if (from) { trail.value = trail.value.slice(0, j); from.undo(); tab.value = from.tab; }
   stack.value = (from?.stack ?? stack.value).slice(0, d);
 };
-export function open(view) { move(`${kindOf(view)}-in`, () => { stack.value = [...stack.value, view]; push(); }); }
+export function open(view) { hush(); move(`${kindOf(view)}-in`, () => { stack.value = [...stack.value, view]; push(); }); }
 /** Va sur un onglet en gardant l'écran courant derrière. undo : remet les filtres d'avant au retour. search : on entre dans la recherche. */
 export function jump(to, label, undo, search = false) {
   trail.value = [...trail.value, { tab: tab.value, stack: stack.value, label, undo, search }];
