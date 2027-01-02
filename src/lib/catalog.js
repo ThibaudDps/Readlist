@@ -101,21 +101,44 @@ const openOf = (t) => cached(`o1:${t.k}`, 30 * D, async () => {
 });
 const blurb = (w) => cached(`t1:${w}`, 30 * D, async () => { const d = (await ol(`/works/${w}.json`)).description; return (d?.value ?? d ?? '').split(/\n-{3,}|\n\(\[source/i)[0].trim(); });
 
-export async function details(t) {
-  const [g, o] = await Promise.allSettled([googleOf(t), openOf(t)]);
-  if (g.status === 'rejected' && o.status === 'rejected') throw o.reason;
-  if (o.status === 'rejected' && !g.value) throw o.reason;
-  const i = g.value?.volumeInfo ?? {}, base = o.value ? listOL([o.value])[0] : null, vol = g.value ? fromGoogle(g.value) : null;
-  let ov = plain(i.description);
-  if (!ov && base?.w) ov = await blurb(base.w).catch(() => '');
-  const isbn = i.industryIdentifiers?.find((x) => x.type === 'ISBN_13')?.identifier ?? null;
+/** Attente au plus, en ms. Passé ce temps on fait sans ; la réponse, gardée sur le téléphone, servira à la prochaine ouverture. */
+export const PATIENCE = { google: 4000, work: 10000, blurb: 10000 };
+const within = (p, ms) => { let id; return Promise.race([Promise.resolve(p).then((v) => ({ v }), (err) => ({ err })), new Promise((ok) => { id = setTimeout(ok, ms, { late: true }); })]).finally(() => clearTimeout(id)); };
+/** La fiche avec ce qui est arrivé : t, le livre touché ; vol, sa réponse de Google ; work, celle d'Open Library. */
+function sheet(t, vol, work) {
+  const i = vol?.volumeInfo ?? {}, base = work ? listOL([work])[0] : null, g = vol ? fromGoogle(vol) : null;
   return {
     ...t, // le titre et la clé restent ceux de la carte touchée
-    ai: t.ai ?? base?.ai ?? null, y: base?.y ?? t.y ?? vol?.y ?? null, p: t.p ?? base?.p ?? vol?.p ?? null,
-    g: t.g?.length ? t.g : base?.g?.length ? base.g : vol?.g ?? [], w: t.w ?? base?.w ?? null, gi: t.gi ?? g.value?.id ?? null,
-    v: base?.v ?? vol?.v ?? null, ov, en: Boolean(ov) && !french(ov),
-    authors: i.authors ?? o.value?.author_name?.slice(0, 4) ?? [t.au], pages: i.pageCount || null,
-    publisher: i.publisher ?? null, edition: i.publishedDate ?? null, isbn, orig: o.value && norm(o.value.title) !== norm(t.ti) ? o.value.title : null,
-    extract: g.value && ['PARTIAL', 'ALL_PAGES'].includes(g.value.accessInfo?.viewability) ? i.previewLink?.replace(/^http:/, 'https:') ?? null : null,
+    ai: t.ai ?? base?.ai ?? null, y: base?.y ?? t.y ?? g?.y ?? null, p: t.p ?? base?.p ?? g?.p ?? null,
+    g: t.g?.length ? t.g : base?.g?.length ? base.g : g?.g ?? [], w: t.w ?? base?.w ?? null, gi: t.gi ?? vol?.id ?? null,
+    v: base?.v ?? t.v ?? g?.v ?? null,
+    authors: i.authors ?? work?.author_name?.slice(0, 4) ?? [t.au], pages: i.pageCount || null,
+    publisher: i.publisher ?? null, edition: i.publishedDate ?? null, isbn: i.industryIdentifiers?.find((x) => x.type === 'ISBN_13')?.identifier ?? null,
+    orig: work && norm(work.title) !== norm(t.ti) ? work.title : null,
+    extract: vol && ['PARTIAL', 'ALL_PAGES'].includes(vol.accessInfo?.viewability) ? i.previewLink?.replace(/^http:/, 'https:') ?? null : null,
   };
+}
+/**
+ * La fiche, chaque source à son rythme : onPart reçoit ce qui est connu, dès que c'est connu. ov absent : le résumé n'est pas encore là.
+ * late : une source n'a pas répondu à temps. Échoue seulement si aucune n'a répondu.
+ */
+export async function details(t, onPart) {
+  let vol = null, work = null, text = {};
+  const give = (more) => { text = { ...text, ...more }; const d = { ...sheet(t, vol, work), ...text }; onPart?.(d); return d; };
+  const say = (ov) => give({ ov, en: Boolean(ov) && !french(ov) });
+  // Sans clé Google, le résumé passe devant dans la file d'Open Library (une demande par seconde) : c'est lui qu'on attend à l'écran.
+  const soon = !key && t.w ? within(blurb(t.w), PATIENCE.blurb) : null;
+  const first = within(googleOf(t), PATIENCE.google).then((r) => { vol = r.v ?? null; const ov = plain(vol?.volumeInfo.description); if (ov) say(ov); else give(); return r; });
+  const other = within(openOf(t), PATIENCE.work).then((r) => { work = r.v ?? null; give(); return r; });
+  // Google n'a pas de résumé : celui d'Open Library, sans attendre sa fiche quand la carte donne déjà l'œuvre.
+  const blurbed = first.then(async () => {
+    if (text.ov) return {};
+    if (soon) return soon;
+    const w = t.w ?? ((await other).v ? sheet(t, null, work).w : null);
+    return w ? within(blurb(w), PATIENCE.blurb) : {};
+  }).then((r) => { if (r.v) say(r.v); return r; });
+  const [a, b, c] = await Promise.all([first, other, blurbed]);
+  if (!text.ov && !c.v && !vol && !work) throw a.err ?? b.err ?? c.err ?? new Error('trop long');
+  const late = !text.ov && !c.v && [a, b, c].some((r) => r.late || r.err);
+  return text.ov ? give() : give({ late, ov: c.v ?? '', en: Boolean(c.v) && !french(c.v) });
 }

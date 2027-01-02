@@ -6,6 +6,7 @@ import { styleName } from '../lib/books.js';
 import { authorOf, seriesOf, spread } from '../lib/taste.js';
 import { shops } from '../lib/shops.js';
 import { showAuthor } from './explore.jsx';
+import { useDetails } from './details.js';
 
 const W = APP.words;
 function Actions({ t, onSeen }) {
@@ -32,17 +33,19 @@ function Circle({ t }) {
   const rows = others.value.map((m) => [m, libs.value[m.id]?.[t.k]]).filter(([, e]) => e);
   return rows.length > 0 && <section><h2>Le groupe</h2><ul class="people">{rows.map(([m, e]) => <li key={m.id}><Avatar m={m} /><div><b>{m.name}</b>{e.r ? <Verdict r={e.r} /> : <span>{W.does[e.s]}</span>}</div></li>)}</ul></section>;
 }
+/** Le résumé à venir : la place qu'il prendra. */
+const Lines = () => <section><h2>Résumé</h2><div class="bones lines" role="status" aria-label="Chargement">{Array(7).fill(0).map((_, i) => <i key={i} />)}</div></section>;
 function Summary({ d }) {
   const [all, setAll] = useState(false), long = d.ov.length > 420;
   return (
     <section><h2>Résumé{d.en && <small class="soft"> en anglais</small>}</h2>
-      {d.ov ? <><p class={long && !all ? 'text clamp' : 'text'}>{d.ov}</p>{long && !all && <button class="link" onClick={() => setAll(true)}>Lire la suite</button>}</> : <p class="soft">Pas de résumé pour ce livre</p>}</section>
+      {d.ov ? <><p class={long && !all ? 'text clamp' : 'text'}>{d.ov}</p>{long && !all && <button class="link" onClick={() => setAll(true)}>Lire la suite</button>}</> : <p class="soft">{d.late ? 'Le résumé met trop de temps à arriver. Rouvre la fiche dans un moment.' : 'Pas de résumé pour ce livre'}</p>}</section>
   );
 }
 const date = (d) => (/^\d{4}-\d\d-\d\d$/.test(d) ? new Date(`${d}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : d.slice(0, 4));
-function Facts({ d }) {
-  const rows = [['Auteurs', d.authors.length > 1 && d.authors.join(', ')], ['Première parution', d.y], ['Titre original', d.orig], ['Éditeur', d.publisher], ['Cette édition', d.edition && date(d.edition)], ['Pages', d.pages], ['ISBN', d.isbn]].filter(([, v]) => v);
-  return rows.length > 0 && <details class="fold"><summary>Détails<Icon n="bas" /></summary><dl>{rows.map(([n, v]) => <div key={n}><dt>{n}</dt><dd>{v}</dd></div>)}</dl></details>;
+function Facts({ d, wait }) {
+  const rows = [['Auteurs', d.authors?.length > 1 && d.authors.join(', ')], ['Première parution', d.y], ['Titre original', d.orig], ['Éditeur', d.publisher], ['Cette édition', d.edition && date(d.edition)], ['Pages', d.pages], ['ISBN', d.isbn]].filter(([, v]) => v);
+  return (rows.length > 0 || wait) && <details class="fold"><summary>Détails<Icon n="bas" /></summary><dl>{rows.map(([n, v]) => <div key={n}><dt>{n}</dt><dd>{v}</dd></div>)}</dl></details>;
 }
 const free = (o) => (myLib.value[o.k]?.s ?? 'todo') === 'todo';
 /**
@@ -54,8 +57,10 @@ function More({ title, t, load, id, group }) {
   return !err && rest?.length !== 0 && <section><h2>{title}</h2><div class="rail">{rest ? rest.map((r) => <Tile key={r.k} t={r} mark={false} />) : [0, 1, 2, 3].map((n) => <span class="tile wait" key={n} />)}</div></section>;
 }
 export function TitleView({ t }) {
-  const [d, err, retry] = useLoad(() => cat.details(t), [t.k]), [review, setReview] = useState(false);
-  const x = d ?? t;
+  const [d, done, err, retry] = useDetails(t), [review, setReview] = useState(false);
+  // Ce que la liste savait s'affiche tout de suite. Ce qui manque a sa place gardée : rien ne pousse les boutons.
+  // Sous le résumé, tout l'attend : sa hauteur n'est pas connue et les liens glisseraient sous le doigt.
+  const x = d ?? t, told = d?.ov != null;
   return (
     <div class="film">
       <article class="screen title">
@@ -64,22 +69,21 @@ export function TitleView({ t }) {
           <div class="art"><Cover t={x} w={780} eager /></div>
           <div class="txt"><h1 class={t.ti.length > 20 ? 'long' : ''}>{t.ti}</h1>
           <p class="soft"><button class="name-link" onClick={() => showAuthor(t.au, x.ai)}>{t.au}</button></p>
-          <p class="len">{[x.y, d?.pages && `${d.pages} pages`].filter(Boolean).join(' · ')}</p>
-          {d?.v && <Public v={d.v} />}
-          {x.g?.length > 0 && <ul class="tags">{x.g.map((g) => <li key={g}><button aria-label={`Explorer : ${styleName(g)}`} onClick={() => open({ v: 'style', id: g })}>{styleName(g)}</button></li>)}</ul>}
+          <div class="len"><span>{[x.y, x.pages && `${x.pages} pages`].filter(Boolean).join(' · ')}</span>{x.v && <Public v={x.v} />}</div>
+          {!x.g?.length ? <div class="tags bones" aria-hidden="true">{!done && <><i /><i /></>}</div> : <ul class="tags">{x.g.map((g) => <li key={g}><button aria-label={`Explorer : ${styleName(g)}`} onClick={() => open({ v: 'style', id: g })}>{styleName(g)}</button></li>)}</ul>}
           <Actions t={x} onSeen={() => setReview(true)} />
           <Review t={x} open={review} onToggle={() => setReview(!review)} /></div>
         </div>
         <div class="rest">
           {err && <Oops err={err} retry={retry} />}
           <Circle t={t} />
-          {d && <>
-            <Summary d={d} />
-            <section><h2>Où le trouver</h2><p class="chips">{[['Lire un extrait', d.extract], ...shops(d)].filter(([, u]) => u).map(([n, u]) => <a class="chip" key={n} href={u} target="_blank" rel="noreferrer">{n}</a>)}</p></section>
-            <Facts d={d} />
-            <More title="Du même auteur" t={t} id={t.au} group={seriesOf} load={async () => (await cat.author({ n: t.au, i: d.ai })).list} />
-            {d.g[0] && <More title="Dans le même style" t={t} id={d.g[0]} group={authorOf} load={async () => (await cat.browse({ style: d.g[0] })).filter((o) => authorOf(o) !== authorOf(t))} />}
-          </>}
+          {told || err ? <>
+            {!err && <Summary d={d} />}
+            <section><h2>Où le trouver</h2><p class="chips">{[['Lire un extrait', x.extract], ...shops(x)].filter(([, u]) => u).map(([n, u]) => <a class="chip" key={n} href={u} target="_blank" rel="noreferrer">{n}</a>)}</p></section>
+            <Facts d={x} wait={!done} />
+            <More title="Du même auteur" t={t} id={t.au} group={seriesOf} load={async () => (await cat.author({ n: t.au, i: x.ai })).list} />
+            {x.g?.[0] && <More title="Dans le même style" t={t} id={x.g[0]} group={authorOf} load={async () => (await cat.browse({ style: x.g[0] })).filter((o) => authorOf(o) !== authorOf(t))} />}
+          </> : <Lines />}
         </div>
       </article>
     </div>

@@ -95,6 +95,26 @@ test('recos variées : un livre une seule fois, un auteur ou une série ne prend
   const p = spread([[ca, sh], [psy]], { last: false }); assert.deepEqual(names(p), [['Ça'], ['La Psy']]); assert.deepEqual(names(spread([[dr], []], p)), [['Ça', 'Dracula', 'Shining'], ['La Psy']]);
   assert.deepEqual(reasons([{ why: [{ t: ca }, { t: sh }] }, { why: [{ t: ca }, { t: dr }] }, { why: [{ t: ca }] }]).map((t) => t.ti), ['Ça', 'Dracula', 'Ça']);
 });
+test('fiche : chaque source dès qu’elle arrive, une source muette ne bloque rien', async () => {
+  const was = globalThis.fetch, json = (b, s = 200) => Promise.resolve(new Response(JSON.stringify(b), { status: s })), never = () => new Promise(() => {});
+  const { details, setKeys, PATIENCE } = await import('../src/lib/catalog.js'), t = (k, w = null) => ({ k, ti: 'Dune', au: 'Frank Herbert', y: 1965, g: ['sf'], v: 4.2, p: 'o1', w });
+  const volume = { ...gb, volumeInfo: { ...gb.volumeInfo, description: 'Le héros est dans le désert.', pageCount: 700 } }, run = async (x, g, search, blurb) => {
+    const parts = []; globalThis.fetch = (u) => { const url = new URL(u); return url.host === 'www.googleapis.com' ? g() : url.pathname === '/search.json' ? search() : blurb(); };
+    return { parts, d: await details(x, (p) => parts.push(p)).catch((err) => ({ err })) };
+  };
+  Object.assign(PATIENCE, { google: 150, work: 300, blurb: 4000 });
+  try {
+    setKeys({ gbooks: 'x' });
+    const a = await run(t('dune_herbert'), () => json({ items: [volume] }), never, never); // Open Library muet
+    assert.equal(a.parts[0].ov, 'Le héros est dans le désert.'); assert.deepEqual([a.d.pages, a.d.v, a.d.y, a.d.en, a.d.late], [700, 4.2, 1965, false, undefined]);
+    const b = await run(t('b_herbert', 'OL893415W'), never, never, () => json({ description: 'The story of a man in the desert.' })); // Google muet, l'œuvre est connue
+    assert.equal(b.d.ov, 'The story of a man in the desert.'); assert.equal(b.d.en, true); assert.equal(b.parts[0].ov, undefined);
+    const c = await run(t('c_herbert'), () => json({ items: [] }), never, never); // rien n'arrive
+    assert.ok(c.d.err); assert.equal(c.parts.at(-1).y, 1965);
+    const d = await run(t('d_herbert'), () => json({ items: [] }), () => json({ docs: [] }), never); // elles répondent, sans ce livre
+    assert.ok(d.d.err || d.d.ov === '');
+  } finally { globalThis.fetch = was; setKeys({}); }
+});
 test('recherche : les notices hors sujet partent, sauf s’il n’y a qu’elles', () => {
   const l = [{ ti: 'Pars vite et reviens tard', au: 'Fred Vargas' }, { ti: '1500 mots par heure', au: 'X' }, { ti: 'Shining', alt: 'The Shining', au: 'Stephen King' }];
   assert.equal(relevant(l, 'pars vite').length, 1); assert.equal(relevant(l, 'the shining king')[0].ti, 'Shining'); assert.equal(relevant(l, 'zzz').length, 3);
