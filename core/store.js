@@ -117,8 +117,8 @@ const kindOf = (v) => KIND[v?.v] ?? 'push';
 function land(d, j, still) {
   const was = stack.value.length, will = Math.min(d, (trail.value[j]?.stack ?? stack.value).length);
   if (still || was === will) settle(d, j);
-  else if (will > was) move(`${kindOf(trail.value[j].stack.at(-1))}-in`, () => settle(d, j));
-  else move(`${kindOf(stack.value.at(-1))}-out`, () => settle(d, j));
+  else if (will > was) move(`${kindOf(trail.value[j].stack.at(-1))}-in`, () => settle(d, j), true);
+  else move(`${kindOf(stack.value.at(-1))}-out`, () => settle(d, j), true);
 }
 const settle = (d, j) => {
   const from = trail.value[j];

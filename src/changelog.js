@@ -1,5 +1,6 @@
 // À chaque mise en ligne : ajouter une version en haut, avec des lignes courtes et sans jargon.
 export const CHANGELOG = [
+  { v: '0.3.1', items: ['Ouverture des écrans plus nette'] },
   { v: '0.3.0', items: ['Nouvelle police et espacements plus réguliers', 'La couverture touchée s\'agrandit pour devenir la fiche', 'Les icônes et les onglets bougent quand on les touche'] },
   { v: '0.2.0', items: ['Nouvelle couleur : vert, pour ne pas confondre avec Watchlist', 'Le logo passe au vert aussi'] },
   { v: '0.1.0', items: ['Première version'] },
