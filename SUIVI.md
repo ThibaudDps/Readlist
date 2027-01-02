@@ -1,13 +1,13 @@
 # Suivi
 
 ## État
-v0.3.1 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
+v0.3.2 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
 
 ## Décisions
 - Pas de Match : réservé à Gamelist.
 - Comme Watchlist : pas de compte, un prénom et un lien d'invitation qui vaut mot de passe, avis en trois niveaux, même style.
 - « Pour toi » en deux vues, par style et par auteur, dès un livre aimé. Chaque rangée dit quel livre l'explique.
-- Logo : livre ouvert vert doux, marque-page blanc.
+- Logo choisi par Thibaud (2027-01-02), en série : télé W (Watchlist), livre R (Readlist), joystick G (Gamelist). Une seule couleur, celle de l'appli, sur #131318 ; lettre en négatif, Archivo italique 800, largeur 112 ; toujours quelque chose qui dépasse en haut. Écartés : popcorn, manette, Game Boy, cartouche.
 - Une couleur par appli : Watchlist jaune, Readlist vert doux (`--hot` dans `src/style.css`), Gamelist violet plus tard.
 - Style validé par Thibaud sur maquette, comme Watchlist (v0.3.0) : police Archivo (large, plus étroite au-delà de 20 caractères sur la fiche), trois écarts seulement (8, 16, 32), un geste par icône, repère d'onglet qui glisse, couverture touchée qui devient la fiche.
 - Mouvements coupés si le téléphone demande moins d'animations, et pas d'animation en double quand le téléphone anime déjà le retour.
