@@ -1,6 +1,7 @@
 // Ce qui fait de ce code « Readlist » : nom, mots, icônes, réglages. Le reste du commun est dans core/.
 import { CHANGELOG } from './changelog.js';
 import { LOGO } from './logo.js';
+import { SERIES } from './avatars.js';
 import { firebaseConfig } from './config.js';
 
 export const APP = {
@@ -12,6 +13,7 @@ export const APP = {
   firebase: firebaseConfig,
   changelog: CHANGELOG,
   logo: LOGO,
+  avatars: SERIES,
   // Auteur, sa clé Open Library, année, couverture, styles, identifiants Google Livres et Open Library.
   fields: ['au', 'ai', 'y', 'p', 'g', 'gi', 'w'],
   words: {

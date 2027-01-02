@@ -88,3 +88,9 @@ test('recherche : les notices hors sujet partent, sauf s’il n’y a qu’elles
   const l = [{ ti: 'Pars vite et reviens tard', au: 'Fred Vargas' }, { ti: '1500 mots par heure', au: 'X' }, { ti: 'Shining', alt: 'The Shining', au: 'Stephen King' }];
   assert.equal(relevant(l, 'pars vite').length, 1); assert.equal(relevant(l, 'the shining king')[0].ti, 'Shining'); assert.equal(relevant(l, 'zzz').length, 3);
 });
+test('avatars : la série de l’appli ne croise jamais la première', async () => {
+  const fs = await import('node:fs'), { SERIES } = await import('../src/avatars.js');
+  const first = [...fs.readFileSync('core/avatars.jsx', 'utf8').matchAll(/^ {2}(\w+): \['/gm)].map((m) => m[1]);
+  assert.equal(first.length, 12); assert.equal(Object.keys(SERIES).length, 12);
+  assert.deepEqual(Object.keys(SERIES).filter((id) => first.includes(id)), []);
+});

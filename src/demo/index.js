@@ -58,8 +58,8 @@ const day = 864e5, now = Date.now(), iso = (d) => new Date(now - d * day).toISOS
 const lib = (...l) => Object.fromEntries(l.map(([ti, s, r = 0, d = 1]) => [by(ti).k, { s, r, d: s === 'seen' ? iso(d) : null, at: now - d * day, t: by(ti) }]));
 export const SEED = {
   group: { name: 'Le club', members: {
-    a: { name: 'Toi', color: 0, at: 1 }, b: { name: 'Camille', color: 1, av: 'chat', at: 2 }, c: { name: 'Inès', color: 2, av: 'sorciere', at: 3 },
-    d: { name: 'Jade', color: 3, av: 'robot', at: 4 }, e: { name: 'Malik', color: 5, av: 'astronaute', at: 5 } } },
+    a: { name: 'Toi', color: 0, at: 1 }, b: { name: 'Camille', color: 1, av: 'hibou', at: 2 }, c: { name: 'Inès', color: 2, av: 'mage', at: 3 },
+    d: { name: 'Jade', color: 3, av: 'dragon', at: 4 }, e: { name: 'Malik', color: 5, av: 'astronaute', at: 5 } } },
   libs: {
     a: lib(['Dune', 'seen', 5, 20], ['Pars vite et reviens tard', 'seen', 4, 60], ["L'Étranger", 'seen', 1, 90], ['Persepolis', 'seen', 0, 8], ['La Horde du Contrevent', 'doing', 0, 3], ['Le Nom de la rose', 'todo', 0, 5], ['Les Dépossédés', 'todo', 0, 9], ['Maus', 'todo', 0, 12]),
     b: lib(['Dune', 'seen', 4, 200], ['Le Nom de la rose', 'seen', 5, 30], ['Orgueil et Préjugés', 'seen', 5, 50], ['Une vie', 'todo']),
