@@ -59,10 +59,14 @@ assert.ok(!(await A.$('.rail [aria-label^="Livre 0,"]')), 'livre lu recommandé'
 
 await B.tapText('Explorer', 'nav button'); for (const n of [3, 4, 5, 6, 7, 8, 9]) { await B.evaluate((t) => document.querySelector(`.grid [aria-label^="Lu : ${t}"]`).click(), `Livre ${n}`); await wait(80); }
 await B.tapText('Recos', 'nav button'); await B.tapText('Pour toi', '.kinds button'); await B.waitForSelector('.views[open] .rate'); assert.ok(!(await B.$('.rail')));
-const places = () => B.$$eval('.views li', (l) => l.map((e) => [e.querySelector('b').textContent, Math.round(e.getBoundingClientRect().y)].join()).join(' ')), were = await places();
-for (const i of [0, 1, 2]) { await B.evaluate((n) => document.querySelectorAll('.views .rate')[n].lastElementChild.click(), i); await wait(300); assert.equal(await places(), were); }
-await B.waitForSelector('.views[open] ~ section .rail .open'); await B.tapText('Voir plus', '.views .more'); assert.equal(await B.$$eval('.views li', (l) => l.length), 7); assert.ok((await places()).replace(/,-?\d+/g, '').startsWith(were.replace(/,-?\d+/g, '')));
-await B.tapText('Ton avis', 'summary'); await wait(200); await B.tapText('Ton avis', 'summary'); await wait(200); assert.equal(await B.$$eval('.views li', (l) => l.length), 4); step('avis à la suite : la liste ne bouge pas, les recos arrivent en dessous'); await B.tapText('Explorer', 'nav button');
+const queue = () => B.$$eval('.queue li>div>b', (l) => l.map((e) => e.textContent)), rateAt = (i) => B.evaluate((n) => document.querySelectorAll('.queue .rate')[n].lastElementChild.click(), i), box = () => B.$eval('.queue', (e) => e.offsetHeight);
+const were = await queue(), tall = await box(); assert.equal(were.length, 5); assert.ok(await B.$('.queue.more-below'));
+// Image par image : la carte suivante monte sans jamais revenir en arrière.
+const path = B.evaluate(() => new Promise((ok) => { const li = document.querySelectorAll('.queue li')[1], l = [], t = performance.now(); const f = () => { l.push(li.getBoundingClientRect().y); performance.now() - t < 1500 ? requestAnimationFrame(f) : ok(l); }; f(); }));
+await rateAt(0); const ys = await path; assert.ok(ys.every((y, i) => !i || y <= ys[i - 1] + 0.5), 'la liste a sauté'); assert.ok(ys.at(-1) < ys[0] - 50);
+assert.deepEqual((await queue()).slice(0, 4), were.slice(1)); assert.equal((await queue()).length, 5);
+await rateAt(0); await wait(150); await rateAt(1); await wait(1400); assert.deepEqual((await queue()).slice(0, 2), were.slice(3)); await B.waitForSelector('.views[open] ~ section .rail .open');
+await B.tapText('Annuler', '.toast button'); await wait(300); assert.equal((await queue()).length, 5); assert.equal(await box(), tall); step('avis à la chaîne : la suivante prend la place, annuler, les recos ne sautent pas'); await B.tapText('Explorer', 'nav button');
 
 await B.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await B.reload(); await B.waitForSelector('#recherche'); await wait(500);
 await B.setOfflineMode(true); down = true; s.close(); s.closeAllConnections();

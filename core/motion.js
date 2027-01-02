@@ -1,7 +1,7 @@
 // Mouvements : un geste par icône, la couverture touchée qui devient la fiche, le contenu qui suit les onglets.
 // Les animations elles-mêmes sont dans motion.css. Sans View Transitions, ou si la personne réduit les animations, tout marche sans.
 const root = globalThis.document?.documentElement;
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const top = () => [...document.querySelectorAll('.layer')].at(-1);
 
 /* ---------- Icônes ---------- */
