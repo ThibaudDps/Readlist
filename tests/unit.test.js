@@ -111,6 +111,11 @@ test('fiche : chaque source dès qu’elle arrive, une source muette ne bloque r
     assert.equal(b.d.ov, 'The story of a man in the desert.'); assert.equal(b.d.en, true); assert.equal(b.parts[0].ov, undefined);
     const c = await run(t('c_herbert'), () => json({ items: [] }), never, never); // rien n'arrive
     assert.ok(c.d.err); assert.equal(c.parts.at(-1).y, 1965);
+    PATIENCE.google = 8000; PATIENCE.head = 20;
+    const slow = () => new Promise((ok) => { setTimeout(ok, 5000); }).then(() => json({ items: [{ ...volume, volumeInfo: { ...volume.volumeInfo, title: 'E', subtitle: 'Le sable' } }] }));
+    const e = await run({ ...t('e-le-sable_herbert', 'OL77W'), ti: 'E: Le sable' }, slow, () => json({ docs: [] }), () => json({ description: 'The story of a man in the desert.' })); // l'anglais d'abord, puis le français
+    const seen = e.parts.filter((p) => p.ov).map((p) => [p.en, p.more]);
+    assert.deepEqual(seen[0], [true, true]); assert.deepEqual(seen.at(-1), [false, false]); assert.equal(e.d.ov, 'Le héros est dans le désert.');
     const d = await run(t('d_herbert'), () => json({ items: [] }), () => json({ docs: [] }), never); // elles répondent, sans ce livre
     assert.ok(d.d.err || d.d.ov === '');
   } finally { globalThis.fetch = was; setKeys({}); }

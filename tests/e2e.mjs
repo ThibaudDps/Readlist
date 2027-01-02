@@ -13,7 +13,8 @@ try { fs.writeFileSync('src/changelog.js', cl.replace('[\n', "[\n  { v: '9.9.9',
 
 const docs = Array.from({ length: 12 }, (_, i) => ({ key: `/works/OL${i}W`, title: `Livre ${i}`, author_name: [i % 2 ? 'Ana Impair' : 'Paul Pair'], author_key: [`OL${i % 2}A`], first_publish_year: 2000 + i, cover_i: -1, subject: ['Science fiction'], ratings_average: 4.26, ratings_count: 50 }));
 const asked = [];
-let down = false, slow = null; // slow : promesse qui retient Open Library
+let down = false, slow = null, lag = null; // lag : retient Google
+// slow : promesse qui retient Open Library
 function mock(u) {
   asked.push(u);
   if (u.pathname === '/search.json') {
@@ -34,6 +35,7 @@ const prep = async (b) => {
     if (/localhost|127\.0\.0\.1/.test(u.host) || !u.protocol.startsWith('http')) return r.continue().catch(() => {});
     const bad = down || u.searchParams.get('key') === 'fausse';
     if (slow && u.host === 'openlibrary.org') await slow;
+    if (lag && u.host === 'www.googleapis.com') await lag;
     return r.respond({ status: bad ? down ? 500 : 400 : 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(bad ? {} : mock(u)) });
   });
   return p;
@@ -54,6 +56,9 @@ slow = null; free(); await A.see('The story'); await A.see('Place des Libraires'
 await A.tapText('Groupe et profil'); await A.tapText('Réglages'); await A.type('#cle', 'fausse'); await A.tapText('Enregistrer'); await A.see('Clé refusée');
 await A.evaluate(() => document.querySelector('#cle').select()); await A.type('#cle', 'bonne'); await A.tapText('Enregistrer'); await A.see('Enregistré'); await A.goBack(); await wait(300);
 await B.tapText('Livre 0', '.grid .open'); await B.see('Le résumé est en français'); await B.see('321 pages'); await B.see('Lire un extrait'); assert.ok(asked.some((u) => u.searchParams.get('key') === 'bonne')); step('clé vérifiée, puis partagée avec le groupe');
+lag = new Promise((ok) => { free = ok; }); const under = () => A.evaluate(() => Math.round([...document.querySelectorAll('.film .rest h2')].find((h) => h.textContent === 'Où le trouver').getBoundingClientRect().top));
+await A.goto(URL0); await A.tapText('Livre 0', '.grid .open'); await A.see('The story'); await A.see('recherche du français'); await wait(500); const spot = await under(); if (process.env.SHOT) await A.screenshot({ path: `${process.env.SHOT}-1.png` });
+lag = null; free(); await A.see('Le résumé est en français'); await wait(300); assert.equal(await under(), spot, 'la suite a bougé'); assert.ok(!(await A.evaluate(() => document.body.innerText)).includes('en anglais')); if (process.env.SHOT) await A.screenshot({ path: `${process.env.SHOT}-2.png` }); await A.goBack(); await wait(200); step('résumé anglais d’abord, remplacé par le français sans rien déplacer');
 
 await B.tapText('Recommander'); await B.tapText('Ana', '.pick button'); await B.type('#mot', 'Fonce'); await B.tapText('Envoyer'); await B.see('Envoyé à Ana'); await B.tapText('Terminé'); await wait(200); await B.goBack();
 await A.waitForSelector('nav i'); await A.tapText('Recos', 'nav button'); await A.see('Fonce'); await A.tapText('Livre 0', '.reco h3 button'); await A.tapText('Lu', '.acts button'); await A.tapText("J'ai adoré", '.rate button'); await wait(200); await A.goBack();
