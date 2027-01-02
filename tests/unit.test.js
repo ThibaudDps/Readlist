@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { entry, guestOf, inside, namesake, others } from '../core/links.js';
 import { keyOf, kindOf, ofKind, thin, tidy, relevant, ofStyle, STYLES, stylesOf, fromOL, fromGoogle, listGoogle, unique, weave, peopleIn, plain, french } from '../src/lib/books.js';
-import { topAuthors, topStyles } from '../src/lib/taste.js';
+import { authorOf, reasons, seriesOf, spread, topAuthors, topStyles } from '../src/lib/taste.js';
 import { level, liked } from '../core/levels.js';
 import { since } from '../core/since.js';
 import { CHANGELOG } from '../src/changelog.js';
@@ -84,6 +84,16 @@ test('livres, BD, mangas : bien séparés, une carte par série', () => {
   assert.deepEqual(thin(m, true).map((t) => t.ti), ['One Piece, tome 1', 'Naruto t.33', 'Berserk - Tome 01', 'A Silent Voice T01', 'Vinland Saga (1)', 'XIII']);
   assert.equal(thin(m)[0].ti, 'One Piece, tome 4');
   assert.equal(thin(['La Serpe d’or', 'Astérix gladiateur', 'Le Devin'].map((ti) => ({ ti, au: 'René Goscinny' }))).length, 2);
+});
+test('recos variées : un livre une seule fois, un auteur ou une série ne prend pas toute la tête', () => {
+  const b = (ti, au) => ({ k: ti, ti, au }), names = (r) => r.rows.map((l) => l.map((t) => t.ti));
+  const ca = b('Ça', 'Stephen King'), sh = b('Shining', 'Stephen King'), mi = b('Misery', 'King Stephen'), dr = b('Dracula', 'Bram Stoker'), psy = b('La Psy', 'Freida McFadden');
+  assert.deepEqual(names(spread([[ca, sh, mi, dr], [ca, sh, psy]])), [['Ça', 'Dracula', 'Shining', 'Misery'], ['La Psy']]);
+  const hp = ["Harry Potter à l'école des sorciers", 'Harry Potter et la chambre des secrets', 'Une place à prendre'].map((ti) => b(ti, 'J. K. Rowling'));
+  assert.deepEqual(names(spread([hp], { group: seriesOf }))[0], [hp[0].ti, hp[2].ti, hp[1].ti]);
+  assert.equal(seriesOf(b('Astérix chez les Belges', 'Goscinny')), seriesOf(b('Astérix le Gaulois', 'Goscinny'))); assert.equal(authorOf(mi), authorOf(ca));
+  const p = spread([[ca, sh], [psy]], { last: false }); assert.deepEqual(names(p), [['Ça'], ['La Psy']]); assert.deepEqual(names(spread([[dr], []], p)), [['Ça', 'Dracula', 'Shining'], ['La Psy']]);
+  assert.deepEqual(reasons([{ why: [{ t: ca }, { t: sh }] }, { why: [{ t: ca }, { t: dr }] }, { why: [{ t: ca }] }]).map((t) => t.ti), ['Ça', 'Dracula', 'Ça']);
 });
 test('recherche : les notices hors sujet partent, sauf s’il n’y a qu’elles', () => {
   const l = [{ ti: 'Pars vite et reviens tard', au: 'Fred Vargas' }, { ti: '1500 mots par heure', au: 'X' }, { ti: 'Shining', alt: 'The Shining', au: 'Stephen King' }];

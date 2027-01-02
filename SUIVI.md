@@ -1,7 +1,7 @@
 # Suivi
 
 ## État
-v0.9.1 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
+v0.9.2 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
 
 ## Décisions
 - Trois applis reliées, jamais fusionnées (Thibaud, 2027-01-02, v0.9.0) : bloc « Mes autres applis » en bas du profil, juste avant les réglages (place voulue par Thibaud), `core/apps.jsx` et `core/links.js`, les mêmes dans les trois dépôts : reporter toute correction. Ouvrir (déjà dedans), Rejoindre (le groupe y est relié), Découvrir (sinon). Relier est volontaire (`links` du groupe), car tout le groupe voit alors le code. Le prénom, la couleur et le fond passent dans l'adresse, pas l'avatar, propre à chaque appli.
@@ -18,6 +18,7 @@ v0.9.1 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Bi
 - « Pour toi » (demandé par Thibaud, v0.5.0) : « Ton avis » en haut, repliable, avec le nombre de livres à noter ; les recos se mettent à jour en direct juste en dessous. Noter à la chaîne (demandé par Thibaud, v0.6.0) : la carte notée glisse dessous et la suivante prend sa place, cinq à la fois, hauteur fixe avec un fondu en bas. « Annuler » est un choix de Claude. Ouvert d'office tant qu'il n'y a aucune reco.
 - Livres / BD / Mangas (validé par Thibaud, v0.5.0) : séparés par l'éditeur français autant que par le sujet (`KINDS` dans `src/lib/books.js`), car Open Library classe en BD des romans adaptés. Pas d'onglet Jeunesse ni Essais : la source y mélange romans adultes et jeunesse, ils restent des styles.
 - Avatars propres aux livres (demandé par Thibaud, style validé, v0.7.0) : `src/avatars.js`, silhouette dans la couleur du membre sur fond sombre. La première série reste dans `core/` pour qui en a déjà un, mais n'est plus proposée aux autres. Six dessins proposés sur douze (`KEPT` : les autres), initiale en relief par défaut et fond sombre ou en couleur (champ `fond` du membre), demandés par Thibaud (v0.8.0).
+- Recos sans répétition (demandé par Thibaud pour Gamelist, repris ici, v0.9.2) : un livre une seule fois à l'écran, un auteur une fois en tête des rangées par style, une série une fois en tête des rangées par auteur ; le reste passe derrière, rien n'est retiré. `spread` dans `src/lib/taste.js`.
 - Projet Firebase séparé de celui de Watchlist.
 - Commun extrait dans `core/`, ici. Watchlist n'est pas touchée : elle est utilisée, et la convertir n'apporterait rien de visible.
 - Deux catalogues : Open Library (sans clé : styles, auteurs, popularité) et Google Livres (clé du groupe, facultative : résumés français, parutions récentes).

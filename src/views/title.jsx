@@ -3,6 +3,7 @@ import { APP } from '#app';
 import { cat, myLib, libs, others, setEntry, open, back } from '../../core/store.js';
 import { Icon, Toggle, Cover, Tile, Public, RateInput, Verdict, Avatar, Empty, Oops, Waiting, mark, useLoad, today } from '../../core/ui.jsx';
 import { styleName } from '../lib/books.js';
+import { authorOf, seriesOf, spread } from '../lib/taste.js';
 import { shops } from '../lib/shops.js';
 import { showAuthor } from './explore.jsx';
 
@@ -43,11 +44,14 @@ function Facts({ d }) {
   const rows = [['Auteurs', d.authors.length > 1 && d.authors.join(', ')], ['Première parution', d.y], ['Titre original', d.orig], ['Éditeur', d.publisher], ['Cette édition', d.edition && date(d.edition)], ['Pages', d.pages], ['ISBN', d.isbn]].filter(([, v]) => v);
   return rows.length > 0 && <details class="fold"><summary>Détails<Icon n="bas" /></summary><dl>{rows.map(([n, v]) => <div key={n}><dt>{n}</dt><dd>{v}</dd></div>)}</dl></details>;
 }
-/** Une rangée d'idées, sans ce qui est déjà lu. Rien n'apparaît si rien n'est trouvé. */
-function More({ title, t, load, id }) {
-  const [list] = useLoad(load, [id]);
-  const rest = (list ?? []).filter((o) => o.k !== t.k && (myLib.value[o.k]?.s ?? 'todo') === 'todo').slice(0, 12);
-  return rest.length > 0 && <section><h2>{title}</h2><div class="rail">{rest.map((r) => <Tile key={r.k} t={r} mark={false} />)}</div></section>;
+const free = (o) => (myLib.value[o.k]?.s ?? 'todo') === 'todo';
+/**
+ * Une rangée d'idées, sans ce qui est déjà lu, variée en tête. Sa place est gardée pendant le chargement : elle ne pousse pas ce qu'on regarde en dessous.
+ * Rien n'apparaît si rien n'est trouvé.
+ */
+function More({ title, t, load, id, group }) {
+  const [list, err] = useLoad(async () => spread([(await load()).filter((o) => o.k !== t.k && free(o))], { group }).rows[0], [id]), rest = list?.filter(free);
+  return !err && rest?.length !== 0 && <section><h2>{title}</h2><div class="rail">{rest ? rest.map((r) => <Tile key={r.k} t={r} mark={false} />) : [0, 1, 2, 3].map((n) => <span class="tile wait" key={n} />)}</div></section>;
 }
 export function TitleView({ t }) {
   const [d, err, retry] = useLoad(() => cat.details(t), [t.k]), [review, setReview] = useState(false);
@@ -73,8 +77,8 @@ export function TitleView({ t }) {
             <Summary d={d} />
             <section><h2>Où le trouver</h2><p class="chips">{[['Lire un extrait', d.extract], ...shops(d)].filter(([, u]) => u).map(([n, u]) => <a class="chip" key={n} href={u} target="_blank" rel="noreferrer">{n}</a>)}</p></section>
             <Facts d={d} />
-            <More title="Du même auteur" t={t} id={t.au} load={async () => (await cat.author({ n: t.au, i: d.ai })).list} />
-            {d.g[0] && <More title="Dans le même style" t={t} id={d.g[0]} load={() => cat.browse({ style: d.g[0] })} />}
+            <More title="Du même auteur" t={t} id={t.au} group={seriesOf} load={async () => (await cat.author({ n: t.au, i: d.ai })).list} />
+            {d.g[0] && <More title="Dans le même style" t={t} id={d.g[0]} group={authorOf} load={async () => (await cat.browse({ style: d.g[0] })).filter((o) => authorOf(o) !== authorOf(t))} />}
           </>}
         </div>
       </article>
