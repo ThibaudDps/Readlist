@@ -1,4 +1,5 @@
-// Avatars dessinés pour l'appli : deux tons (blanc et encre) posés sur la couleur choisie.
+// Première série, gardée pour qui en a déjà choisi un : le choix propose maintenant celle de l'appli (APP.avatars).
+// deux tons (blanc et encre) posés sur la couleur choisie.
 const K = '#17171f', W = '#fff';
 const dots = (y = 23, c = K, dx = 5, r = 2) => <><circle cx={24 - dx} cy={y} r={r} fill={c} /><circle cx={24 + dx} cy={y} r={r} fill={c} /></>;
 const line = (d, c = K, w = 2) => <path d={d} fill="none" stroke={c} stroke-width={w} stroke-linecap="round" stroke-linejoin="round" />;

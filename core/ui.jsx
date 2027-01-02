@@ -54,7 +54,8 @@ export const RateInput = ({ r, onRate }) => (
 /** L'avis de quelqu'un d'autre : « a adoré ». */
 export const Verdict = ({ r, mine }) => { const v = LEVELS[level(r) - 1]; return <span class="verdict"><Toggle n={v.icon} on s={15} />{mine ? v.me : v.other}</span>; };
 
-export const Avatar = ({ m, s = 36 }) => <span class={`avatar c${m.color % 6}`} style={`width:${s}px;height:${s}px;font-size:${s * 0.45}px`} aria-hidden="true">{AVATARS[m.av] ? <svg viewBox="0 0 48 48" width="100%" height="100%">{AVATARS[m.av][1]}</svg> : (m.name[0] ?? '?').toUpperCase()}</span>;
+/** Série de l'appli : silhouette dans la couleur du membre, sur fond sombre. Première série et initiale : sur fond de couleur. */
+export const Avatar = ({ m, s = 36 }) => <span class={`avatar c${m.color % 6}${APP.avatars[m.av] ? ' drawn' : ''}`} style={`width:${s}px;height:${s}px;font-size:${s * 0.45}px`} aria-hidden="true">{APP.avatars[m.av] ? <svg viewBox="0 0 48 48" width="100%" height="100%" fill="currentColor"><path d={APP.avatars[m.av][1]} /></svg> : AVATARS[m.av] ? <svg viewBox="0 0 48 48" width="100%" height="100%">{AVATARS[m.av][1]}</svg> : (m.name[0] ?? '?').toUpperCase()}</span>;
 
 const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 /** La meilleure image disponible, sinon la suivante, sinon une couverture dessinée. */

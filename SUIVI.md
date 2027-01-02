@@ -1,7 +1,7 @@
 # Suivi
 
 ## État
-v0.6.0 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
+v0.7.0 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
 
 ## Décisions
 - Pas de Match : réservé à Gamelist.
@@ -15,6 +15,7 @@ v0.6.0 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Bi
 - Tout membre peut renommer le groupe, avec le crayon à côté du nom dans le profil (demandé par Thibaud, v0.4.0). Le nom change chez tous, le lien d'invitation reste le même.
 - « Pour toi » (demandé par Thibaud, v0.5.0) : « Ton avis » en haut, repliable, avec le nombre de livres à noter ; les recos se mettent à jour en direct juste en dessous. Noter à la chaîne (demandé par Thibaud, v0.6.0) : la carte notée glisse dessous et la suivante prend sa place, cinq à la fois, hauteur fixe avec un fondu en bas. « Annuler » est un choix de Claude. Ouvert d'office tant qu'il n'y a aucune reco.
 - Livres / BD / Mangas (validé par Thibaud, v0.5.0) : séparés par l'éditeur français autant que par le sujet (`KINDS` dans `src/lib/books.js`), car Open Library classe en BD des romans adaptés. Pas d'onglet Jeunesse ni Essais : la source y mélange romans adultes et jeunesse, ils restent des styles.
+- Avatars propres aux livres (demandé par Thibaud, style validé, v0.7.0) : `src/avatars.js`, silhouette dans la couleur du membre sur fond sombre. La première série reste dans `core/` pour qui en a déjà un, mais n'est plus proposée aux autres.
 - Projet Firebase séparé de celui de Watchlist.
 - Commun extrait dans `core/`, ici. Watchlist n'est pas touchée : elle est utilisée, et la convertir n'apporterait rien de visible.
 - Deux catalogues : Open Library (sans clé : styles, auteurs, popularité) et Google Livres (clé du groupe, facultative : résumés français, parutions récentes).
