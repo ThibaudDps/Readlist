@@ -15,4 +15,6 @@ Autres applis : `<OtherApps />` (`apps.jsx`, `links.js`, `logos/`), dans le prof
 
 Avis : `<Review first={…} />` (`review.jsx`), au-dessus des recos, fait noter à la chaîne ce qui est terminé. `first` : ouvert d'office tant qu'il n'y a rien à proposer.
 
+Message du bas : `say('Reco supprimée', () => remettre())` (`snack.jsx`, `snack.css`), avec « Annuler » dès qu'on passe de quoi défaire. À utiliser pour toute action annulable. `<Snack />` est posé par `launch`.
+
 Ne rien mettre ici qui ne serve qu'à une appli. Toutes les applis vivent sur la même adresse (`thibauddps.github.io`) : tout stockage local doit porter `APP.id`.

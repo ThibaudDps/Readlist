@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { APP } from '#app';
-import { cat, myLib, say, setEntry, open, back } from './store.js';
+import { cat, myLib, setEntry, open, back } from './store.js';
+import { say } from './snack.jsx';
 import { side } from './motion.js';
 import { LEVELS, level } from './levels.js';
 import { AVATARS } from './avatars.jsx';
@@ -80,12 +81,18 @@ export function Cover({ t, w = 342, eager }) {
   const h = hash(t.k), long = t.ti.length > 20 || t.ti.split(' ').some((x) => x.length > 8);
   return <span class={`cover typo p${h % 6} s${(h >> 4) % 4}${long ? ' long' : ''}`} role="img" aria-label={t.ti}><i /><b>{t.ti}</b></span>;
 }
-/** Coche ou décoche un état. Si le titre était déjà classé, on peut annuler : un avis peut être en jeu. */
+/** Coche ou décoche un état. Toujours annulable : un avis peut être en jeu, et le titre peut quitter la liste. */
 export function mark(t, s) {
   navigator.vibrate?.(15);
   const e = myLib.value[t.k], off = e?.s === s;
   setEntry(t, off ? null : { s, d: s === 'seen' ? e?.d ?? today() : null });
-  if (e) say(off ? 'Retiré' : W.moved[s], () => setEntry(t, e));
+  say(off ? 'Retiré' : W.moved[s], () => setEntry(t, e ?? null));
+}
+/** Donne ou retire mon avis depuis la fiche : le titre devient terminé. */
+export function opine(t, r) {
+  const e = myLib.value[t.k];
+  setEntry(t, !e || e.s === 'todo' ? { s: 'seen', d: today(), r } : { r });
+  say(r ? 'Avis enregistré' : 'Avis retiré', () => setEntry(t, e ? { s: e.s, d: e.d ?? null, r: e.r ?? 0 } : null));
 }
 const label = (t) => `${t.ti}${t.au ? `, ${t.au}` : ''}`;
 export const showTitle = (t) => open({ v: 'title', t });

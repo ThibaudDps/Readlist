@@ -3,7 +3,8 @@
 // Sur iPhone, chaque appli installée a le sien, et aucune ne peut en ouvrir une autre : on renvoie à l'écran d'accueil.
 import { useState } from 'preact/hooks';
 import { APP } from '#app';
-import { DEMO, group, me, codeOf, saveGroup, say } from './store.js';
+import { DEMO, group, me, codeOf, saveGroup } from './store.js';
+import { say } from './snack.jsx';
 import { others, inside, entry } from './links.js';
 import watchlist from './logos/watchlist.svg?url';
 import readlist from './logos/readlist.svg?url';

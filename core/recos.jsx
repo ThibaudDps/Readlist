@@ -43,7 +43,7 @@ export function RecoView({ t }) {
       <button class="ghost" onClick={back}>Terminé</button></div>
   );
   return (
-    <form class="screen sheet" onSubmit={(e) => { e.preventDefault(); sendReco(t, to, msg.trim()); setDone(true); }}>
+    <form class="screen sheet" onSubmit={(e) => { e.preventDefault(); setDone(true); sendReco(t, to, msg.trim(), () => setDone(false)); }}>
       <header class="bar"><button type="button" class="round" onClick={back} aria-label="Fermer"><Icon n="croix" /></button></header>
       <div class="hero small"><Cover t={t} /><div><h1>Recommander</h1><p class="soft">{t.ti}</p></div></div>
       {others.value.length === 0 ? <div class="empty"><h2>Tu es seul ici</h2><button type="button" class="ghost" onClick={() => replaceTop({ v: 'me' })}>Inviter</button></div> : <>

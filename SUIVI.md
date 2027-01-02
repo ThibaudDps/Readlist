@@ -1,7 +1,7 @@
 # Suivi
 
 ## État
-v0.9.3 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
+v0.10.0 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
 
 ## Décisions
 - Trois applis reliées, jamais fusionnées (Thibaud, 2027-01-02, v0.9.0) : bloc « Mes autres applis » en bas du profil, juste avant les réglages (place voulue par Thibaud), `core/apps.jsx` et `core/links.js`, les mêmes dans les trois dépôts : reporter toute correction. Ouvrir (déjà dedans), Rejoindre (le groupe y est relié), Découvrir (sinon). Relier est volontaire (`links` du groupe), car tout le groupe voit alors le code. Le prénom, la couleur et le fond passent dans l'adresse, pas l'avatar, propre à chaque appli.
@@ -23,6 +23,7 @@ v0.9.3 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Bi
 - Projet Firebase séparé de celui de Watchlist.
 - Commun extrait dans `core/`, ici. Watchlist n'est pas touchée : elle est utilisée, et la convertir n'apporterait rien de visible.
 - Deux catalogues : Open Library (sans clé : styles, auteurs, popularité) et Google Livres (clé du groupe, facultative : résumés français, parutions récentes).
+- « Annuler » (demandé par Thibaud, v0.10.0) : `core/snack.jsx` et `snack.css`, les mêmes dans les trois dépôts, reporter toute correction. Message en bas, liseré de la couleur de l'appli. Toute action qui peut se défaire appelle `say(texte, defaire)` : avis, listes, recos supprimées ou envoyées, noms, clé. Pas pour un simple choix (couleur, filtre), ni le Match, qui a son bouton. Avis à la chaîne : 0,13 s pour voir son choix puis 0,18 s de glissement (0,87 s en tout avant).
 
 ## Contraintes
 - Google Livres : 1 000 demandes par jour pour la clé. Les fiches sont gardées 30 jours sur le téléphone.

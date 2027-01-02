@@ -1,11 +1,12 @@
 // « Ton avis » : ce qu'on a terminé et pas encore noté. On note à la chaîne, sans fermer ni changer d'onglet.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { myLib, say, setEntry } from './store.js';
+import { myLib, setEntry } from './store.js';
+import { say } from './snack.jsx';
 import { Cover, Icon, RateInput, showTitle } from './ui.jsx';
 import { calm } from './motion.js';
 
-const SHOWN = 5, PAUSE = 550, SLIDE = 320, ease = 'cubic-bezier(.3,.7,.2,1)';
+const SHOWN = 5, PAUSE = 130, SLIDE = 180, ease = 'cubic-bezier(.3,.7,.2,1)';
 const folded = signal(null); // null : la personne n'a pas encore choisi
 /**
  * first : ouvert d'office (rien à proposer tant qu'aucun avis n'est donné). Ce qui suit se met à jour en dessous.
@@ -38,8 +39,8 @@ export function Review({ first }) {
         return li.animate(out ? [{}, { transform: `translateY(${li.offsetHeight * 0.7}px) scale(.94)`, opacity: 0 }] : [{}, { transform: `translateY(${-by}px)` }], { duration: SLIDE, easing: ease, fill: 'forwards' });
       });
       await Promise.all(all.map((a) => a.finished.catch(() => {})));
-      for (const k of gone) held.current.delete(k);
-      order.current = order.current.filter((k) => !gone.includes(k));
+      const left = gone.filter((k) => held.current.delete(k)); // annulé pendant le mouvement : il reste
+      order.current = order.current.filter((k) => !left.includes(k));
       ended.current = all;
       draw((n) => n + 1);
       if (held.current.size) timer.current = setTimeout(go, PAUSE);
