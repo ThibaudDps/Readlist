@@ -1,7 +1,7 @@
 /* Propre aux livres. L'échelle et le reste sont dans core/base.css. */
 :root{--hot:#8fc49b}
-.head-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.head-row button{text-align:left}
+.head-row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s)}.head-row button{text-align:left}
 .head-row .why{color:var(--soft);font-weight:500;flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rail>*{flex-basis:104px}.text{white-space:pre-line}
+.text{white-space:pre-line}
 .clamp{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
-.name small{display:block;font-weight:500;color:#d5d5dd;margin-top:3px}
+.name small{display:block;font-weight:500;color:#d5d5dd;margin-top:4px}

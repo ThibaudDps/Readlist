@@ -1,7 +1,7 @@
 # Suivi
 
 ## État
-v0.2.0 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
+v0.3.0 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
 
 ## Décisions
 - Pas de Match : réservé à Gamelist.
@@ -9,6 +9,8 @@ v0.2.0 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page aut
 - « Pour toi » en deux vues, par style et par auteur, dès un livre aimé. Chaque rangée dit quel livre l'explique.
 - Logo : livre ouvert vert doux, marque-page blanc.
 - Une couleur par appli : Watchlist jaune, Readlist vert doux (`--hot` dans `src/style.css`), Gamelist violet plus tard.
+- Style validé par Thibaud sur maquette, comme Watchlist (v0.3.0) : police Archivo (large, plus étroite au-delà de 20 caractères sur la fiche), trois écarts seulement (8, 16, 32), un geste par icône, repère d'onglet qui glisse, couverture touchée qui devient la fiche.
+- Mouvements coupés si le téléphone demande moins d'animations, et pas d'animation en double quand le téléphone anime déjà le retour.
 - Projet Firebase séparé de celui de Watchlist.
 - Commun extrait dans `core/`, ici. Watchlist n'est pas touchée : elle est utilisée, et la convertir n'apporterait rien de visible.
 - Deux catalogues : Open Library (sans clé : styles, auteurs, popularité) et Google Livres (clé du groupe, facultative : résumés français, parutions récentes).
@@ -20,4 +22,6 @@ v0.2.0 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page aut
 - Il n'existe pas de liste gratuite des nouveautés françaises : « Nouveautés » = paru depuis moins de trois ans, traduit ou écrit en français, et déjà lu sur Open Library.
 
 ## Prochaine étape
+Vérifier sur un vrai téléphone la fluidité des mouvements, avec de vraies couvertures.
+
 Créer le groupe et essayer sur de vrais téléphones. Ajouter la clé Google Livres, puis vérifier ses vraies réponses : seul Open Library a été testé en réel.

@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { APP } from '#app';
-import { DEMO, start, gid, group, me, error, online, toast, tab, stack, open, unread, leave, goTab } from './store.js';
+import { DEMO, start, gid, group, me, error, online, toast, tab, stack, open, unread, leave, goTab, tabOrder } from './store.js';
 import { news, watchUpdates, applyUpdate } from './update.js';
 import { Avatar, Mark, Solid, FilterView } from './ui.jsx';
 import { RecoView } from './recos.jsx';
@@ -9,6 +9,7 @@ import { Welcome, WhoAreYou, MeView } from './group.jsx';
 
 /** tabs : [id, nom, écran]. views : les écrans propres à l'appli. */
 export function launch(tabs, views) {
+  tabOrder.push(...tabs.map((t) => t[0]));
   const VIEWS = { reco: RecoView, me: MeView, filter: FilterView, ...views };
   function App() {
     const top = stack.value.length;
@@ -23,7 +24,7 @@ export function launch(tabs, views) {
           <div class="top"><Mark /><span class="brand">{APP.name}</span>{DEMO && <span class="soft">Démo</span>}{!online.value && <span class="off">Hors ligne</span>}{error.value === 'sync' && <span class="off">Synchro refusée</span>}
             <button onClick={() => open({ v: 'me' })} aria-label="Groupe et profil"><Avatar m={me.value} s={30} /></button></div>
           <Tab key={tab.value} />
-          <nav>{tabs.map(([id, n]) => { const c = id === 'recos' ? unread.value : 0; return <button key={id} aria-current={tab.value === id ? 'page' : undefined} onClick={() => goTab(id)}><Solid n={id} />{n}{c > 0 && <i>{c}</i>}</button>; })}</nav>
+          <nav>{tabs.map(([id, n]) => { const c = id === 'recos' ? unread.value : 0; return <button key={id} aria-current={tab.value === id ? 'page' : undefined} onClick={() => goTab(id)}><Solid n={id} />{n}{c > 0 && <i>{c}</i>}</button>; })}<u class="ind" style={`--n:${tabs.length};--i:${tabOrder.indexOf(tab.value)}`} /></nav>
         </div>
         {stack.value.map((v, i) => { const V = VIEWS[v.v]; return <div class={v.v === 'filter' ? 'layer sheeted' : 'layer'} key={`${i}${v.v}${v.t?.k ?? v.id ?? ''}`} inert={i < top - 1}><V {...v} /></div>; })}
       </>

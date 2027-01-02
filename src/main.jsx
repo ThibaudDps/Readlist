@@ -1,5 +1,6 @@
-import '@fontsource-variable/urbanist/index.css';
+import '@fontsource-variable/archivo/wdth.css';
 import '../core/base.css';
+import '../core/motion.css';
 import './style.css';
 import { launch } from '../core/shell.jsx';
 import { Explore, StyleView } from './views/explore.jsx';
