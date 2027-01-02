@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { APP } from '#app';
 import { DEMO, cat, group, gid, me, meId, members, addMe, saveMe, saveGroup, createGroup, join, leave, back, say } from './store.js';
 import { AVATARS } from './avatars.jsx';
@@ -60,8 +60,17 @@ function KeyField({ k: { id, label, help } }) {
     {msg && <p class="error" role="alert">{msg}</p>}
     <button class="ghost" disabled={busy} onClick={save}>Enregistrer</button></>;
 }
+/** Nom modifiable sur place : enregistré en quittant le champ, avec Entrée, ou en fermant l'écran. Vidé, il reprend l'ancien. pen : du texte avec un crayon, qui devient un champ au même endroit.
+    Le champ est toujours là, invisible : sur iPhone, le clavier ne s'ouvre que si le doigt touche un vrai champ. */
+function NameField({ id, label, value, max, save, pen }) {
+  const [v, set] = useState(value), now = useRef(), el = useRef();
+  now.current = () => { const t = v.trim(); if (!t) set(value); else if (t !== value) { save(t); say('Enregistré'); } };
+  useEffect(() => { if (document.activeElement !== el.current) set(value); }, [value]); // changé par quelqu'un d'autre
+  useEffect(() => () => now.current(), []);
+  return <label class={pen ? 'field rename' : 'field'}>{pen ? <span><b>{v.trim() || value}</b><Icon n="crayon" s={20} /></span> : label}<input id={id} aria-label={pen && label} ref={el} value={v} maxLength={max} autocomplete="off" enterkeyhint="done" onInput={(e) => set(e.target.value)} onBlur={() => now.current()} onKeyDown={(e) => e.key === 'Enter' && e.target.blur()} /></label>;
+}
 export function MeView() {
-  const [name, setName] = useState(me.value.name), [sure, setSure] = useState(false), [faces, setFaces] = useState(false);
+  const [sure, setSure] = useState(false), [faces, setFaces] = useState(false);
   const ios = /iPhone|iPad/.test(navigator.userAgent), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const m = me.value;
   return (
@@ -72,10 +81,10 @@ export function MeView() {
           <div class="swatches" role="group" aria-label="Couleur">{[0, 1, 2, 3, 4, 5].map((c) => <button key={c} class={`c${c}`} aria-label={`Couleur ${c + 1}`} aria-pressed={m.color % 6 === c} onClick={() => saveMe({ color: c })} />)}</div>
           <div class="ava" role="group" aria-label="Avatar">{[[null, ['Initiale']], ...Object.entries(AVATARS)].map(([id, [n]]) => <button key={n} aria-label={n} aria-pressed={(m.av ?? null) === id} onClick={() => saveMe({ av: id })}><Avatar m={{ ...m, av: id }} s={56} /></button>)}</div>
         </div>}
-        <label class="field">Prénom<input id="mon-prenom" value={name} maxLength={20} onInput={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== m.name && saveMe({ name: name.trim() })} /></label>
+        <NameField id="mon-prenom" label="Prénom" value={m.name} max={20} save={(name) => saveMe({ name })} />
       </section>
       <section><h2>Mon groupe</h2>
-        <p class="soft">{group.value.name}</p>
+        <NameField id="nom-groupe" label="Nom du groupe" pen value={group.value.name} max={30} save={(name) => saveGroup({ name })} />
         <ul class="people">{members.value.map((x) => <li key={x.id}><Avatar m={x} /><b>{x.name}</b>{x.id === m.id && <span class="soft">toi</span>}</li>)}</ul>
         {!DEMO && <><button class="big" onClick={invite}>Inviter</button>
           {sure ? <div class="leave" role="alert"><p>Quitter sur ce téléphone ? Tes listes restent dans le groupe. Il faudra le lien d'invitation pour revenir.</p><button class="ghost" onClick={() => setSure(false)}>Rester</button><button class="ghost bad" onClick={leave}>Quitter</button></div>

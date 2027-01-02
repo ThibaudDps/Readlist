@@ -67,6 +67,11 @@ dir.v = '/tmp/rl-2'; await B.evaluate(() => { localStorage.setItem('version', 'w
 await B.see('Nouvelle version', 15000); await B.see('Nouveauté de test'); await B.tapText('Mettre à jour'); await wait(2500); await B.waitForSelector('#recherche');
 assert.deepEqual(await B.evaluate(() => [localStorage['readlist-version'], localStorage.version, localStorage.watchlist]), ['9.9.9', 'watchlist', '{"g":"x"}']); step('mise à jour dans l’appli, données de Watchlist sur la même adresse intactes');
 
+const rename = async (p, t) => { await p.waitForSelector('#nom-groupe'); await p.evaluate(() => { const i = document.querySelector('#nom-groupe'); i.focus(); i.select(); }); await p.keyboard.type(t); };
+const groupName = (p, t) => p.waitForFunction((x) => document.querySelector('#nom-groupe')?.value === x, {}, t);
+await A.tapText('Groupe et profil'); await B.tapText('Groupe et profil'); await rename(B, 'Les lectrices'); await B.keyboard.press('Enter'); await B.see('Enregistré'); await groupName(A, 'Les lectrices');
+await rename(A, '   '); await A.keyboard.press('Enter'); await groupName(A, 'Les lectrices');
+await A.setOfflineMode(true); await rename(A, 'Le club'); await A.evaluate(() => history.back()); await wait(600); await A.setOfflineMode(false); await groupName(B, 'Le club'); await B.see('Ana'); step('groupe renommé chez tous, même hors ligne et sans valider');
 await A.tapText('Groupe et profil'); await A.tapText('Quitter le groupe'); await A.tapText('Quitter', '.leave button'); await A.tapText('invitation'); await A.type('#code', link); await A.tapText('Rejoindre'); await A.tapText('Ana', '.pick button'); await A.waitForSelector('#recherche'); step('quitter puis revenir');
 const base = 'http://127.0.0.1:8085/v1/projects/demo-app/databases/(default)/documents', st = async (u, o) => (await fetch(base + u, o)).status;
 assert.equal(await st('/groups'), 403); assert.equal(await st('/groups/abc'), 403); assert.equal(await st(`/groups/${'z'.repeat(22)}/recos?documentId=x`, { method: 'POST', body: '{"fields":{}}' }), 403);
