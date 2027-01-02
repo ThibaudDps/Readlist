@@ -9,6 +9,7 @@ p.setDefaultTimeout(8000); await p.goto('http://localhost:4411/'); await p.see('
 must((await p.$$('nav button')).length === 3, 'trois onglets attendus');
 await p.tapText('Voir plus'); await wait(300); must((await p.$$('.grid .tile')).length === 18, 'voir plus');
 await p.tapText('Style', '.chip'); await wait(200); await shot('2-styles'); await p.tapText('Policier', '.panel button'); await wait(400); must((await titles('.grid')).every((t) => /Eco|Christie|Vargas|Dicker/.test(t)), 'filtre style');
+await p.tapText('BD', '.kinds button'); await p.waitForSelector('.grid [aria-label^="Astérix"]'); await wait(300); await shot('2b-bd'); must(!(await titles('.grid')).some((t) => /Dune|One Piece/.test(t)), 'un livre dans les BD'); await p.tapText('Mangas', '.kinds button'); await p.waitForSelector('.grid [aria-label^="One Piece"]'); await overflow('mangas'); await p.tapText('Livres', '.kinds button'); await p.waitForSelector('.grid .open');
 await p.type('#recherche', 'le guin'); await wait(900); await shot('3-recherche'); await p.tapText('Ursula K. Le Guin', '.chips button'); await p.waitForSelector('.layer .grid .open'); must((await titles('.layer .grid')).length === 2, 'livres de l’auteur'); await shot('4-auteur'); await p.goBack(); await wait(200);
 await p.tapText('Dépossédés', 'main .open'); await p.see('Du même auteur'); await wait(300); await shot('5-fiche'); await overflow('fiche');
 const at = () => p.$eval('.mine .head', (e) => Math.round(e.getBoundingClientRect().y)), y0 = await at();
@@ -20,6 +21,9 @@ await p.tapText('Recos', 'nav button'); await p.see('Accroche-toi'); await wait(
 await p.tapText('Envoyées', '.kinds button'); await p.see('Les Dépossédés'); await shot('10-envoyees');
 await p.tapText('Pour toi', '.kinds button'); await p.see('Science-fiction'); await p.waitForSelector('.rail .open'); await wait(300); await shot('11-style'); await overflow('pour toi');
 must(!(await titles('.rail')).some((t) => /^(Dune|Les Dépossédés|Pars vite)/.test(t)), 'livre déjà classé proposé');
+const views = (fn) => p.$eval('.views', fn); must(!(await views((d) => d.open)), 'avis ouverts alors que les recos existent');
+await p.tapText('Ton avis', 'summary'); await wait(200); const rateY = () => p.$$eval('.views .rate', (l) => l.map((e) => Math.round(e.getBoundingClientRect().y))), before = await rateY();
+await p.$eval('.views .rate button:last-child', (e) => e.click()); await wait(700); must(JSON.stringify(await rateY()) === JSON.stringify(before), 'un avis a bougé la liste'); await shot('11b-avis'); await p.tapText('Ton avis', 'summary'); await wait(200); must(!(await p.$('.views small')), 'reste à noter');
 await p.tapText('Par auteur', '.chip'); await p.see('Fred Vargas'); await p.waitForSelector('.rail .open'); await wait(300); await shot('12-auteur'); must((await titles('.rail')).some((t) => t.includes('cercles bleus')), 'autre livre de l’auteur absent');
 await p.tapText('Biblio', 'nav button'); await wait(200); await shot('13-biblio'); await p.tapText('Lu', '.kinds button'); await wait(200); must((await titles('.grid')).some((t) => t.startsWith('Les Dépossédés')), 'lu non enregistré');
 await p.tapText('Lu : Les Dépossédés', '.marks button'); await wait(150); await p.tapText('Annuler', '.toast button'); await wait(200); must((await titles('.grid')).some((t) => t.startsWith('Les Dépossédés')), 'annulation perdue');

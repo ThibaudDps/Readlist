@@ -1,7 +1,7 @@
 // Catalogue réel. Open Library (sans clé) : styles, auteurs, popularité, une fiche par œuvre.
 // Google Livres (clé du groupe, 1 000 demandes par jour) : résumés français et parutions récentes.
 import { cached } from '../../core/cache.js';
-import { STYLES, french, fromGoogle, keyOf, listGoogle, listOL, norm, ofStyle, peopleIn, plain, relevant, unique, weave } from './books.js';
+import { KINDS, STYLES, french, fromGoogle, keyOf, listGoogle, listOL, norm, ofKind, ofStyle, thin, peopleIn, plain, relevant, unique, weave } from './books.js';
 
 const D = 864e5, LIMIT = 24;
 let key = null;
@@ -53,15 +53,23 @@ export const search = (q) => cached(`q:${Boolean(key)}:${norm(q)}`, D, async () 
 });
 
 const SORT = { popular: 'readinglog', best: 'rating', recent: 'new' };
-/** Livres qui existent en français, par style et par année : la clé de la liste et de quoi la charger. */
-export function listing({ style, from, to, sort = 'popular', page = 1 }) {
-  const s = STYLES.find((x) => x.id === style), year = new Date().getFullYear();
-  const q = ['language:fre', s && `subject:(${s.q.map(quote).join(' OR ')})${s.no ? ` NOT subject:(${s.no.map(quote).join(' OR ')})` : ''}`,
+const any = (f, l) => `${f}:(${l.map(quote).join(' OR ')})`;
+/** Livres, BD ou mangas qui existent en français, par style et par année : la clé de la liste et de quoi la charger. */
+export function listing({ kind, style, from, to, sort = 'popular', page = 1 }) {
+  const k = KINDS.find((x) => x.id === (kind ?? style)) ?? KINDS[0], s = STYLES.find((x) => x.id === style && x.id !== k.id), year = new Date().getFullYear();
+  const drawn = k.sure && STYLES.find((x) => x.id === k.id);
+  const q = ['language:fre',
+    drawn && `(${any('publisher', k.sure)} OR (${any('subject', drawn.q)} AND ${any('publisher', k.mixed)}))${k.id === 'bd' ? ' NOT subject:"manga"' : ''}`,
+    s && `subject:(${s.q.map(quote).join(' OR ')})${s.no ? ` NOT subject:(${s.no.map(quote).join(' OR ')})` : ''}`,
     (from || to || sort === 'recent') && `first_publish_year:[${from ?? '*'} TO ${Math.min(to ?? year, year)}]`,
     sort === 'recent' && 'readinglog_count:[3 TO *]'].filter(Boolean).join(' ');
   return {
-    key: `b1:${q}:${sort}:${page}`,
-    load: async () => { const list = listOL(await works(q, { sort: SORT[sort], page, ...(s && { limit: 50 }) })); return s ? ofStyle(list, s) : list; },
+    key: `b2:${q}:${sort}:${page}`,
+    load: async () => {
+      const list = listOL(await works(q, { sort: SORT[sort], page, ...((s || drawn) && { limit: drawn ? 100 : 50 }) }));
+      if (drawn) return thin(ofKind(list, k.id), true);
+      return ofKind(s ? ofStyle(list, s) : list, 'livre');
+    },
   };
 }
 // Open Library met jusqu'à dix secondes à répondre : les premières listes sont livrées avec l'appli (npm run depart).
@@ -69,7 +77,7 @@ let first;
 const starter = () => (first ??= fetch('depart.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 export const browse = (opt) => { const { key: k, load } = listing(opt); return cached(k, 7 * D, load, starter().then((l) => l[k])); };
 /** Parus depuis moins de trois ans et déjà très lus. */
-export const fresh = async ({ style }) => (await browse({ style, from: new Date().getFullYear() - 2 })).filter((t) => t.p).slice(0, 10);
+export const fresh = async ({ kind, style }) => (await browse({ kind, style, from: new Date().getFullYear() - 2 })).filter((t) => t.p).slice(0, 10);
 
 /** Un auteur et ses livres, les plus lus d'abord. */
 export const author = ({ n, i }) => cached(`a1:${Boolean(key)}:${norm(n)}`, 7 * D, async () => {

@@ -1,7 +1,7 @@
 # Suivi
 
 ## État
-v0.4.0 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
+v0.5.0 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
 
 ## Décisions
 - Pas de Match : réservé à Gamelist.
@@ -13,6 +13,8 @@ v0.4.0 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page aut
 - Style validé par Thibaud sur maquette, comme Watchlist (v0.3.0) : police Archivo (large, plus étroite au-delà de 20 caractères sur la fiche), trois écarts seulement (8, 16, 32), un geste par icône, repère d'onglet qui glisse, couverture touchée qui devient la fiche.
 - Mouvements coupés si le téléphone demande moins d'animations, et pas d'animation en double quand le téléphone anime déjà le retour.
 - Tout membre peut renommer le groupe, avec le crayon à côté du nom dans le profil (demandé par Thibaud, v0.4.0). Le nom change chez tous, le lien d'invitation reste le même.
+- « Pour toi » (demandé par Thibaud, v0.5.0) : « Ton avis » en haut, repliable, avec le nombre de livres à noter ; les recos se mettent à jour en direct juste en dessous. Un livre noté garde sa place jusqu'à la fermeture du bloc. Ouvert d'office tant qu'il n'y a aucune reco.
+- Livres / BD / Mangas (validé par Thibaud, v0.5.0) : séparés par l'éditeur français autant que par le sujet (`KINDS` dans `src/lib/books.js`), car Open Library classe en BD des romans adaptés. Pas d'onglet Jeunesse ni Essais : la source y mélange romans adultes et jeunesse, ils restent des styles.
 - Projet Firebase séparé de celui de Watchlist.
 - Commun extrait dans `core/`, ici. Watchlist n'est pas touchée : elle est utilisée, et la convertir n'apporterait rien de visible.
 - Deux catalogues : Open Library (sans clé : styles, auteurs, popularité) et Google Livres (clé du groupe, facultative : résumés français, parutions récentes).
@@ -22,6 +24,8 @@ v0.4.0 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page aut
 - Open Library est lent (2 à 10 s) : premières listes livrées dans `public/depart.json`, et ce qui est gardé sur le téléphone s'affiche d'abord, puis se rafraîchit.
 - Open Library : une demande par seconde, respectée dans `src/lib/catalog.js`.
 - Il n'existe pas de liste gratuite des nouveautés françaises : « Nouveautés » = paru depuis moins de trois ans, traduit ou écrit en français, et déjà lu sur Open Library.
+
+- Mangas : trop peu de parutions récentes avec couverture, donc « Nouveautés » n'y apparaît que s'il y en a au moins trois.
 
 ## Prochaine étape
 Vérifier sur un vrai téléphone la fluidité des mouvements, avec de vraies couvertures.
