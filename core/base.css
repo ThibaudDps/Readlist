@@ -1,4 +1,5 @@
 /* Échelle unique. Rayons : 6 (petit), 8 (affiches, champs, boutons), 14 (panneaux). Textes : 24, 17, 15, 13. */
+/* --hot : la couleur de chaque appli, redéfinie dans son src/style.css. */
 :root{color-scheme:dark;--bg:#131318;--up:#1d1d25;--up2:#292a34;--ink:#f4f4f6;--soft:#9b9ca9;--hot:#f7c843;--hot-ink:#17171f;--line:#2b2c36;
 --r-s:6px;--r:8px;--r-l:14px;--h:46px;--pad:20px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -29,7 +30,7 @@ nav i{position:absolute;top:4px;left:calc(50% + 7px);min-width:16px;height:16px;
 
 /* Commandes */
 .big,.ghost{display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--h);padding:0 20px;border-radius:var(--r);font-weight:700}
-.big{background:var(--hot);color:var(--hot-ink);width:100%}.big:active{background:#ffdd80}.big:disabled{background:var(--up);color:var(--soft)}
+.big{background:var(--hot);color:var(--hot-ink);width:100%}.big:active{background:color-mix(in srgb,var(--hot),#fff 25%)}.big:disabled{background:var(--up);color:var(--soft)}
 .ghost{background:var(--up);font-weight:600}.more{justify-self:center;min-height:48px;padding:0 24px;margin-top:22px;font-weight:600;color:var(--hot)}.more:disabled{color:var(--soft)}
 .link{min-height:44px;color:var(--soft);justify-self:center;font-weight:600}
 .round{width:44px;height:44px;display:grid;place-items:center;flex:none;margin-inline:-10px}.round.hot{color:var(--hot)}
