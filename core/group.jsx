@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { guestOf, namesake } from './links.js';
+import { OtherApps } from './apps.jsx';
 import { APP } from '#app';
 import { DEMO, cat, group, gid, me, meId, members, addMe, saveMe, saveGroup, createGroup, join, leave, back, say } from './store.js';
 import { AVATARS } from './avatars.jsx';
@@ -36,6 +38,13 @@ export function Welcome() {
 }
 export function WhoAreYou() {
   const [name, setName] = useState('');
+  // Arrivée depuis une autre appli : prénom et couleur déjà connus, à confirmer.
+  const [guest, setGuest] = useState(() => { const g = guestOf(location.hash); return g && { ...g, same: namesake(g.name, members.value) }; });
+  if (guest) return (
+    <div class="screen welcome"><Mark /><h1>{guest.same ? "C'est toi ?" : `${group.value.name} est ici aussi`}</h1><p class="lead">{guest.same ? group.value.name : APP.tagline}</p>
+      <p class="guest"><Avatar m={guest.same ?? guest} s={48} /><b>{guest.same?.name ?? guest.name}</b></p>
+      <button class="big" onClick={() => { if (guest.same) meId.value = guest.same.id; else addMe(guest.name, guest); }}>Entrer</button><button class="link" onClick={() => setGuest(null)}>Ce n'est pas moi</button></div>
+  );
   return (
     <div class="screen welcome"><h1>Qui es-tu ?</h1><p class="lead">{group.value.name}</p>
       {members.value.length > 0 && <ul class="pick">{members.value.map((m) => <li key={m.id}><button onClick={() => { meId.value = m.id; }}><Avatar m={m} s={36} /><b>{m.name}</b></button></li>)}</ul>}
@@ -85,6 +94,7 @@ export function MeView() {
         </div>}
         <NameField id="mon-prenom" label="Prénom" value={m.name} max={20} save={(name) => saveMe({ name })} />
       </section>
+      <OtherApps />
       <section><h2>Mon groupe</h2>
         <NameField id="nom-groupe" label="Nom du groupe" pen value={group.value.name} max={30} save={(name) => saveGroup({ name })} />
         <ul class="people">{members.value.map((x) => <li key={x.id}><Avatar m={x} /><b>{x.name}</b>{x.id === m.id && <span class="soft">toi</span>}</li>)}</ul>
