@@ -4,6 +4,7 @@ import { cat, myLib, say, setEntry, open, back } from './store.js';
 import { side } from './motion.js';
 import { LEVELS, level } from './levels.js';
 import { AVATARS } from './avatars.jsx';
+import { letter } from './letters.js';
 
 const W = APP.words;
 const PATHS = {
@@ -54,8 +55,16 @@ export const RateInput = ({ r, onRate }) => (
 /** L'avis de quelqu'un d'autre : « a adoré ». */
 export const Verdict = ({ r, mine }) => { const v = LEVELS[level(r) - 1]; return <span class="verdict"><Toggle n={v.icon} on s={15} />{mine ? v.me : v.other}</span>; };
 
-/** Série de l'appli : silhouette dans la couleur du membre, sur fond sombre. Première série et initiale : sur fond de couleur. */
-export const Avatar = ({ m, s = 36 }) => <span class={`avatar c${m.color % 6}${APP.avatars[m.av] ? ' drawn' : ''}`} style={`width:${s}px;height:${s}px;font-size:${s * 0.45}px`} aria-hidden="true">{APP.avatars[m.av] ? <svg viewBox="0 0 48 48" width="100%" height="100%" fill="currentColor"><path d={APP.avatars[m.av][1]} /></svg> : AVATARS[m.av] ? <svg viewBox="0 0 48 48" width="100%" height="100%">{AVATARS[m.av][1]}</svg> : (m.name[0] ?? '?').toUpperCase()}</span>;
+/**
+ * Avatar de l'appli, ou l'initiale en relief (en texte si son alphabet n'est pas dessiné).
+ * fond 'c' : couleur du membre derrière ; absent : fond sombre, la couleur est dans le dessin. La première série garde son fond en couleur.
+ */
+export const drawing = (id) => APP.avatars[id] ?? APP.avatarsKept?.[id];
+export function Avatar({ m, s = 36 }) {
+  const first = !drawing(m.av) && AVATARS[m.av], d = drawing(m.av)?.[1] ?? letter(m.name);
+  return <span class={`avatar c${m.color % 6}${first ? '' : m.fond === 'c' ? ' drawn full' : ' drawn'}`} style={`width:${s}px;height:${s}px;font-size:${s * 0.45}px`} aria-hidden="true">
+    {first ? <svg viewBox="0 0 48 48" width="100%" height="100%">{first[1]}</svg> : d ? <svg viewBox="0 0 48 48" width="100%" height="100%" fill="currentColor"><path d={d} /></svg> : ([...m.name][0] ?? '?').toUpperCase()}</span>;
+}
 
 const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 /** La meilleure image disponible, sinon la suivante, sinon une couverture dessinée. */

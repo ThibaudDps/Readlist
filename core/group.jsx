@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { APP } from '#app';
 import { DEMO, cat, group, gid, me, meId, members, addMe, saveMe, saveGroup, createGroup, join, leave, back, say } from './store.js';
 import { AVATARS } from './avatars.jsx';
-import { Icon, Avatar, Mark } from './ui.jsx';
+import { Icon, Avatar, Mark, drawing } from './ui.jsx';
 
 const link = () => `${location.origin}${location.pathname}#g=${gid.value}`;
 const invite = async () => {
@@ -71,7 +71,7 @@ function NameField({ id, label, value, max, save, pen }) {
 }
 export function MeView() {
   const [sure, setSure] = useState(false), [faces, setFaces] = useState(false);
-  const [old] = useState(() => (AVATARS[me.value.av] ? [[me.value.av, AVATARS[me.value.av]]] : [])); // un avatar de la première série reste proposé à qui l'avait
+  const [old] = useState(() => { const id = me.value.av, a = !APP.avatars[id] && (drawing(id) ?? AVATARS[id]); return a ? [[id, a]] : []; }); // un avatar qui n'est plus proposé le reste à qui l'avait
   const ios = /iPhone|iPad/.test(navigator.userAgent), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const m = me.value;
   return (
@@ -80,6 +80,7 @@ export function MeView() {
         <button class="face" aria-expanded={faces} aria-label="Changer d'avatar" onClick={() => setFaces(!faces)}><Avatar m={m} s={88} /><small>{faces ? 'Terminé' : 'Changer'}</small></button>
         {faces && <div class="faces-pick">
           <div class="swatches" role="group" aria-label="Couleur">{[0, 1, 2, 3, 4, 5].map((c) => <button key={c} class={`c${c}`} aria-label={`Couleur ${c + 1}`} aria-pressed={m.color % 6 === c} onClick={() => saveMe({ color: c })} />)}</div>
+          <div class={AVATARS[m.av] ? 'backs off' : 'backs'} role="group" aria-label="Fond">{[[null, 'Fond sombre'], ['c', 'Fond en couleur']].map(([f, n]) => <button key={n} class="chip" aria-pressed={(m.fond ?? null) === f} onClick={() => saveMe({ fond: f })}>{n}</button>)}</div>
           <div class="ava" role="group" aria-label="Avatar">{[[null, ['Initiale']], ...old, ...Object.entries(APP.avatars)].map(([id, [n]]) => <button key={id} aria-label={n} aria-pressed={(m.av ?? null) === id} onClick={() => saveMe({ av: id })}><Avatar m={{ ...m, av: id }} s={56} /></button>)}</div>
         </div>}
         <NameField id="mon-prenom" label="Prénom" value={m.name} max={20} save={(name) => saveMe({ name })} />

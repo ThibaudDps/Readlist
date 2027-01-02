@@ -1,5 +1,6 @@
 // À chaque mise en ligne : ajouter une version en haut, avec des lignes courtes et sans jargon.
 export const CHANGELOG = [
+  { v: '0.8.0', items: ['Ton initiale prend le style du logo', 'Avatars : six dessins, et le fond au choix, sombre ou en couleur'] },
   { v: '0.7.0', items: ['Douze nouveaux avatars, du mage au dragon', 'Ton avatar actuel reste le tien tant que tu n\'en changes pas'] },
   { v: '0.6.0', items: ['Ton avis : une fois noté, le livre laisse sa place au suivant', 'Cinq livres à la fois, et « Annuler » si tu te trompes'] },
   { v: '0.5.0', items: ['Explorer : onglets Livres, BD et Mangas', 'Recos : ton avis sur tes livres lus passe en haut, et rien ne bouge quand tu notes', 'Une seule carte par série de BD ou de mangas'] },
