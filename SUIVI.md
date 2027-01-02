@@ -1,10 +1,10 @@
 # Suivi
 
 ## État
-v0.9.0 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
+v0.9.1 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
 
 ## Décisions
-- Trois applis reliées, jamais fusionnées (Thibaud, 2027-01-02, v0.9.0) : bloc « Mes autres applis » du profil, `core/apps.jsx` et `core/links.js`, les mêmes dans les trois dépôts : reporter toute correction. Ouvrir (déjà dedans), Rejoindre (le groupe y est relié), Découvrir (sinon). Relier est volontaire (`links` du groupe), car tout le groupe voit alors le code. Le prénom, la couleur et le fond passent dans l'adresse, pas l'avatar, propre à chaque appli.
+- Trois applis reliées, jamais fusionnées (Thibaud, 2027-01-02, v0.9.0) : bloc « Mes autres applis » en bas du profil, juste avant les réglages (place voulue par Thibaud), `core/apps.jsx` et `core/links.js`, les mêmes dans les trois dépôts : reporter toute correction. Ouvrir (déjà dedans), Rejoindre (le groupe y est relié), Découvrir (sinon). Relier est volontaire (`links` du groupe), car tout le groupe voit alors le code. Le prénom, la couleur et le fond passent dans l'adresse, pas l'avatar, propre à chaque appli.
 - iPhone : une appli installée ne peut ni savoir où la personne est déjà, ni ouvrir une autre appli installée. Après « Rejoindre », on y lit « Sur ton écran d'accueil ». À vérifier sur de vrais téléphones, Android compris.
 - Pas de Match : réservé à Gamelist.
 - Comme Watchlist : pas de compte, un prénom et un lien d'invitation qui vaut mot de passe, avis en trois niveaux, même style.
