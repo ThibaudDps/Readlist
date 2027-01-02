@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { APP } from '#app';
 import { cat, myLib, say, setEntry, open, back } from './store.js';
+import { side } from './motion.js';
 import { LEVELS, level } from './levels.js';
 import { AVATARS } from './avatars.jsx';
 
@@ -23,9 +24,9 @@ const SOLID = {
   recos: 'M19.6 3.6 3.4 9.8l6.2 3.1zM20.6 4.6 11.2 14.4l3.1 6.2z',
   biblio: 'M4 4.5h3.4v15H4zM9.6 4.5H13v15H9.6zM15.3 5.6l3.1-.8 3 14-3.1.8z',
 };
-export const Solid = ({ n }) => <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d={SOLID[n]} /></svg>;
+export const Solid = ({ n }) => <svg data-n={n} class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d={SOLID[n]} /></svg>;
 export const Icon = ({ n, s = 24 }) => (
-  <svg class={n === 'bof' ? 'icon flip' : 'icon'} width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={PATHS[n]} /></svg>
+  <svg data-n={n} class={n === 'bof' ? 'icon flip' : 'icon'} width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={PATHS[n]} /></svg>
 );
 /** En contour au repos, pleines une fois cochées : [forme, trait par-dessus]. */
 const ON = {
@@ -34,8 +35,8 @@ const ON = {
   coeur: [PATHS.coeur, ''], pouce: [PATHS.pouce, 'M7.5 11.6v7.8'], bof: [PATHS.pouce, 'M7.5 11.6v7.8'],
 };
 export const Toggle = ({ n, on, s = 24 }) => (!on ? <Icon n={n} s={s} /> : (
-  <svg class={n === 'bof' ? 'icon flip' : 'icon'} width={s} height={s} viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d={ON[n][0]} fill="currentColor" stroke="currentColor" /><path d={ON[n][1]} stroke="var(--hot-ink)" stroke-width="2" /></svg>
+  <svg data-n={n} class={n === 'bof' ? 'icon flip' : 'icon'} width={s} height={s} viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d={ON[n][0]} fill="currentColor" stroke="currentColor" /><path pathLength="1" d={ON[n][1]} stroke="var(--hot-ink)" stroke-width="2" /></svg>
 ));
 const Star = ({ on }) => (
   <svg width="1em" height="1em" viewBox="0 0 24 24" class={on ? 'star on' : 'star'} aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" /></svg>
@@ -62,7 +63,9 @@ export function Cover({ t, w = 342, eager }) {
   useEffect(() => setBad(0), [key]);
   const next = () => setBad((n) => n + 1);
   // Open Library répond parfois par une image d'un pixel quand la couverture manque.
-  if (list[bad]) return <img class="cover" src={list[bad]} alt={t.ti} loading={eager ? 'eager' : 'lazy'} draggable={false} onError={next} onLoad={(e) => e.target.naturalWidth < 10 && next()} />;
+  // En grand, la petite image déjà chargée attend derrière : la couverture ne passe jamais par du vide.
+  const small = w > 400 && !bad ? cat.cover(t)[0] : null;
+  if (list[bad]) return <img class="cover" style={small && small !== list[bad] ? `background-image:url("${small}")` : undefined} src={list[bad]} alt={t.ti} loading={eager ? 'eager' : 'lazy'} draggable={false} onError={next} onLoad={(e) => e.target.naturalWidth < 10 && next()} />;
   const h = hash(t.k), long = t.ti.length > 20 || t.ti.split(' ').some((x) => x.length > 8);
   return <span class={`cover typo p${h % 6} s${(h >> 4) % 4}${long ? ' long' : ''}`} role="img" aria-label={t.ti}><i /><b>{t.ti}</b></span>;
 }
@@ -95,8 +98,16 @@ export const Slide = ({ t, eager }) => (
 );
 /** Onglets soulignés, le même sélecteur partout. items : [valeur, libellé, compteur?, compteur en jaune?] */
 export const Tabs = ({ items, value, onChange }) => (
-  <div class="kinds">{items.map(([k, n, c, hot]) => <button key={k} aria-pressed={value === k} onClick={() => onChange(k)}>{n}{c != null && <span class={hot ? 'hot' : ''}>{c}</span>}</button>)}</div>
+  <div class="kinds">{items.map(([k, n, c, hot]) => <button key={k} aria-pressed={value === k} onClick={() => { const at = (v) => items.findIndex((i) => i[0] === v); side('sub', at(value), at(k)); onChange(k); }}>{n}{c != null && <span class={hot ? 'hot' : ''}>{c}</span>}</button>)}<Ink at={value} /></div>
 );
+/** Le trait sous l'onglet actif. Suit aussi les compteurs et l'arrivée de la police, qui changent les largeurs. */
+function Ink({ at }) {
+  const el = useRef();
+  const place = () => { const b = el.current?.parentNode.querySelector('[aria-pressed=true]'); if (b) { el.current.style.width = `${b.offsetWidth}px`; el.current.style.translate = `${b.offsetLeft}px`; } };
+  useLayoutEffect(place, [at]);
+  useEffect(() => { const ro = new ResizeObserver(place); for (const c of el.current.parentNode.children) if (c !== el.current) ro.observe(c); return () => ro.disconnect(); }, []);
+  return <em class="ink" ref={el} />;
+}
 export const Waiting = ({ n = 6 }) => <div class="grid">{Array(n).fill(0).map((_, i) => <span class="tile wait" key={i} />)}</div>;
 export const Mark = () => <span class="logo-app" dangerouslySetInnerHTML={{ __html: APP.logo }} />;
 export const Empty = ({ title, children }) => <div class="empty"><h2>{title}</h2>{children}</div>;

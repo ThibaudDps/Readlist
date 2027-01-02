@@ -1,6 +1,7 @@
 import { signal, computed, effect, batch } from '@preact/signals';
 import { APP } from '#app';
 import * as real from '#catalog';
+import { move, side } from './motion.js';
 
 export const DEMO = import.meta.env.MODE === 'demo' || (!APP.firebase?.projectId && !import.meta.env.VITE_EMULATOR);
 export const cat = DEMO ? (await import('#demo')) : real;
@@ -110,12 +111,21 @@ export const stack = signal([]);
 /** Sauts vers un onglet depuis un écran : de quoi revenir exactement où on était. */
 export const trail = signal([]);
 const push = () => { try { history.pushState({ d: stack.value.length, j: trail.value.length, i: (history.state?.i ?? 0) + 1 }, ''); } catch { /* cadre restreint */ } };
-const land = (d, j) => {
+const KIND = { title: 'title', filter: 'sheet' };
+const kindOf = (v) => KIND[v?.v] ?? 'push';
+/** Retour : animé seulement si un écran s'ouvre ou se ferme. still : le téléphone anime déjà le geste lui-même. */
+function land(d, j, still) {
+  const was = stack.value.length, will = Math.min(d, (trail.value[j]?.stack ?? stack.value).length);
+  if (still || was === will) settle(d, j);
+  else if (will > was) move(`${kindOf(trail.value[j].stack.at(-1))}-in`, () => settle(d, j));
+  else move(`${kindOf(stack.value.at(-1))}-out`, () => settle(d, j));
+}
+const settle = (d, j) => {
   const from = trail.value[j];
   if (from) { trail.value = trail.value.slice(0, j); from.undo(); tab.value = from.tab; }
   stack.value = (from?.stack ?? stack.value).slice(0, d);
 };
-export function open(view) { stack.value = [...stack.value, view]; push(); }
+export function open(view) { move(`${kindOf(view)}-in`, () => { stack.value = [...stack.value, view]; push(); }); }
 /** Va sur un onglet en gardant l'écran courant derrière. undo : remet les filtres d'avant au retour. search : on entre dans la recherche. */
 export function jump(to, label, undo, search = false) {
   trail.value = [...trail.value, { tab: tab.value, stack: stack.value, label, undo, search }];
@@ -123,13 +133,15 @@ export function jump(to, label, undo, search = false) {
 }
 export function back() {
   if (history.state?.d || (history.state?.j && trail.value.length)) history.back();
-  else if (stack.value.length) stack.value = stack.value.slice(0, -1);
+  else if (stack.value.length) land(stack.value.length - 1, trail.value.length);
   else if (trail.value.length) land(trail.value.at(-1).stack.length, trail.value.length - 1);
 }
 /** Barre du bas : on repart de zéro, sans laisser d'étapes à remonter derrière. */
+export const tabOrder = []; // rempli au lancement
 export function goTab(id) {
+  side('dir', tabOrder.indexOf(tab.value), tabOrder.indexOf(id));
   tab.value = id; scrollTo(0, 0);
   if (trail.value.length) { trail.value = []; if (history.state?.i) history.go(-history.state.i); }
 }
-addEventListener('popstate', (e) => land(e.state?.d ?? 0, e.state?.j ?? 0));
+addEventListener('popstate', (e) => land(e.state?.d ?? 0, e.state?.j ?? 0, e.hasUAVisualTransition));
 export function replaceTop(view) { stack.value = [...stack.value.slice(0, -1), view]; }

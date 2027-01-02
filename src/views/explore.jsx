@@ -71,7 +71,7 @@ export function StyleView({ id }) {
       <header class="bar"><button class="round" onClick={back} aria-label="Retour"><Icon n="dos" /></button></header>
       <h1>{styleName(id)}</h1>
       <Tabs items={SORTS} value={sort} onChange={setSort} />
-      <section><Wall p={p} /></section>
+      <section key={sort}><Wall p={p} /></section>
     </div>
   );
 }

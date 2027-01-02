@@ -29,7 +29,7 @@ export function Library() {
     <main>
       <h1>Biblio</h1>
       <Tabs items={[['todo', 'À lire', n('todo')], ['doing', 'En cours', n('doing')], ['seen', 'Lu', n('seen')]]} value={v.s} onChange={(s) => set({ s })} />
-      <section><Filters defs={DEFS} chips={[['s', v.sort !== 'date' && ORDERS.find(([k]) => k === v.sort)[1]], ['g', v.g && styleName(v.g)], ...(others.value.length ? [['m', id !== meId.value && who(id).name]] : [])]} />
+      <section key={v.s}><Filters defs={DEFS} chips={[['s', v.sort !== 'date' && ORDERS.find(([k]) => k === v.sort)[1]], ['g', v.g && styleName(v.g)], ...(others.value.length ? [['m', id !== meId.value && who(id).name]] : [])]} />
         {list.length ? <div class="grid">{list.map((e) => <Tile key={e.t.k} t={e.t} />)}</div> : <Empty title={n(v.s) ? 'Aucun résultat' : 'Rien ici'} />}</section>
     </main>
   );

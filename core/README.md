@@ -9,4 +9,6 @@ L'appli fournit trois modules, déclarés dans `imports` de son `package.json` :
 
 Une référence (`ref`) est ce qu'on stocke : `k` (clé), `ti` (titre), et les champs de `APP.fields`.
 
+Style : `base.css` (tailles, trois écarts `--s`, `--m`, `--l`) et `motion.css` (tous les mouvements), à importer dans cet ordre, puis la couleur `--hot` dans l'appli. `motion.js` déclenche les mouvements : tout changement d'écran passe par `open` et `back` de `store.js`, et une nouvelle icône reçoit son geste dans `motion.css` par son nom.
+
 Ne rien mettre ici qui ne serve qu'à une appli. Toutes les applis vivent sur la même adresse (`thibauddps.github.io`) : tout stockage local doit porter `APP.id`.

@@ -58,13 +58,13 @@ export function TitleView({ t }) {
         <header class="float"><button onClick={back} aria-label="Fermer"><Icon n="croix" s={20} /></button></header>
         <div class="first">
           <div class="art"><Cover t={x} w={780} eager /></div>
-          <h1>{t.ti}</h1>
+          <div class="txt"><h1 class={t.ti.length > 20 ? 'long' : ''}>{t.ti}</h1>
           <p class="soft"><button class="name-link" onClick={() => showAuthor(t.au, x.ai)}>{t.au}</button></p>
           <p class="len">{[x.y, d?.pages && `${d.pages} pages`].filter(Boolean).join(' · ')}</p>
           {d?.v && <Public v={d.v} />}
           {x.g?.length > 0 && <ul class="tags">{x.g.map((g) => <li key={g}><button aria-label={`Explorer : ${styleName(g)}`} onClick={() => open({ v: 'style', id: g })}>{styleName(g)}</button></li>)}</ul>}
           <Actions t={x} onSeen={() => setReview(true)} />
-          <Review t={x} open={review} onToggle={() => setReview(!review)} />
+          <Review t={x} open={review} onToggle={() => setReview(!review)} /></div>
         </div>
         <div class="rest">
           {err && <Oops err={err} retry={retry} />}

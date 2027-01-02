@@ -26,7 +26,7 @@ export const config = ({ changelog, logo, images, cacheName }) => ({ mode }) => 
       manifest: false, injectRegister: false, registerType: 'prompt',
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest,json}'],
-        globIgnores: ['changelog.json', '**/*cyrillic*', '**/*latin-ext*'],
+        globIgnores: ['changelog.json', '**/*cyrillic*', '**/*latin-ext*', '**/*vietnamese*', '**/*-extra-*'],
         runtimeCaching: [{
           urlPattern: images, handler: 'CacheFirst',
           options: { cacheName: cacheName, expiration: { maxEntries: 400, maxAgeSeconds: 60 * 86400, purgeOnQuotaError: true }, cacheableResponse: { statuses: [0, 200] } },
