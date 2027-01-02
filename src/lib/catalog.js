@@ -1,6 +1,6 @@
 // Catalogue réel. Open Library (sans clé) : styles, auteurs, popularité, une fiche par œuvre.
 // Google Livres (clé du groupe, 1 000 demandes par jour) : résumés français et parutions récentes.
-import { cached } from '../../core/cache.js';
+import { cached, peek } from '../../core/cache.js';
 import { KINDS, STYLES, french, fromGoogle, keyOf, listGoogle, listOL, norm, ofKind, ofStyle, thin, peopleIn, plain, relevant, unique, weave } from './books.js';
 
 const D = 864e5, LIMIT = 24;
@@ -23,7 +23,9 @@ const ol = (path, params, tries = 2) => {
 };
 const FIELDS = 'key,title,author_name,author_key,author_alternative_name,first_publish_year,cover_i,subject,ratings_average,ratings_count,editions,editions.key,editions.title,editions.cover_i,editions.language';
 const works = async (q, opt) => (await ol('/search.json', { q, lang: 'fr', fields: FIELDS, limit: LIMIT, ...opt })).docs;
-const google = (path, params, k = key) => json(`https://www.googleapis.com/books/v1/volumes${path}?${new URLSearchParams({ ...params, key: k })}`);
+// Google répond parfois 503 sans raison : on redemande une fois.
+const google = (path, params, k = key, tries = 1) => json(`https://www.googleapis.com/books/v1/volumes${path}?${new URLSearchParams({ ...params, key: k })}`)
+  .catch((e) => { if (!tries || !(e.status >= 500)) throw e; return new Promise((r) => setTimeout(r, 800)).then(() => google(path, params, k, tries - 1)); });
 const volumes = async (q, max = 20) => (await google('', { q, langRestrict: 'fr', printType: 'books', maxResults: max })).items ?? [];
 const quote = (s) => `"${s.replace(/["\\]/g, ' ').trim()}"`;
 
@@ -88,21 +90,33 @@ export const author = ({ n, i }) => cached(`a1:${Boolean(key)}:${norm(n)}`, 7 * 
   return { n, i: i ?? o.find(same)?.ai ?? null, list: unique([...o, ...g]) };
 });
 
-const googleOf = (t) => (!key ? null : cached(`g1:${t.k}`, 30 * D, async () => {
-  const own = t.gi ? await google(`/${t.gi}`, {}) : null;
-  if (own?.volumeInfo.description) return own;
-  const all = await volumes(`intitle:${quote(t.ti)} inauthor:${quote(t.au)}`, 10);
-  const same = all.filter((v) => keyOf(fromGoogle(v).ti, t.au) === t.k);
-  return [...same].sort((a, b) => (b.volumeInfo.description?.length ?? 0) - (a.volumeInfo.description?.length ?? 0))[0] ?? own;
-}));
+const told = (v) => plain(v?.volumeInfo.description);
+/**
+ * Le livre chez Google, de préférence une édition au résumé français. Son sous-titre est à part chez Google, pas chez Open Library.
+ * g1 : ce qui a été gardé avant la 0.9.4, quand une fiche anglaise suffisait ; repris s'il est en français, ou si le réseau manque.
+ */
+const googleOf = (t) => {
+  if (!key) return null;
+  const was = peek(`g1:${t.k}`);
+  return cached(`g2:${t.k}`, 30 * D, async () => {
+    const same = (v) => [fromGoogle(v).ti, `${v.volumeInfo.title} ${v.volumeInfo.subtitle ?? ''}`].some((ti) => keyOf(ti, t.au) === t.k) && norm((v.volumeInfo.authors ?? []).join(' ')).includes(norm(t.au).split(' ').at(-1));
+    const rank = (v) => (told(v) ? (french(told(v)) ? 1e6 : 0) + told(v).length : -1);
+    let best = t.gi ? await google(`/${t.gi}`, {}) : null;
+    for (const q of [`intitle:${quote(t.ti)} inauthor:${quote(t.au)}`, `${norm(t.ti)} ${norm(t.au)}`]) {
+      if (best && french(told(best))) break;
+      for (const v of (await volumes(q, 20)).filter(same)) if (!best || rank(v) > rank(best)) best = v;
+    }
+    return best;
+  }, was.then((v) => (v && french(told(v)) ? v : null))).catch(async (e) => { const old = await was; if (old) return old; throw e; });
+};
 const openOf = (t) => cached(`o1:${t.k}`, 30 * D, async () => {
   const docs = await works(t.w ? `key:"/works/${t.w}"` : `title:${quote(t.ti)} author:${quote(t.au)}`, { limit: 5 });
   return t.w ? docs[0] ?? null : docs.find((d) => listOL([d])[0]?.k === t.k) ?? null;
 });
 const blurb = (w) => cached(`t1:${w}`, 30 * D, async () => { const d = (await ol(`/works/${w}.json`)).description; return (d?.value ?? d ?? '').split(/\n-{3,}|\n\(\[source/i)[0].trim(); });
 
-/** Attente au plus, en ms. Passé ce temps on fait sans ; la réponse, gardée sur le téléphone, servira à la prochaine ouverture. */
-export const PATIENCE = { google: 4000, work: 10000, blurb: 10000 };
+/** Attente au plus, en ms ; head : l'avance laissée à Google avant de demander aussi le résumé anglais. Une réponse tardive, gardée sur le téléphone, servira à la prochaine ouverture. */
+export const PATIENCE = { head: 700, google: 12000, work: 10000, blurb: 10000 };
 const within = (p, ms) => { let id; return Promise.race([Promise.resolve(p).then((v) => ({ v }), (err) => ({ err })), new Promise((ok) => { id = setTimeout(ok, ms, { late: true }); })]).finally(() => clearTimeout(id)); };
 /** La fiche avec ce qui est arrivé : t, le livre touché ; vol, sa réponse de Google ; work, celle d'Open Library. */
 function sheet(t, vol, work) {
@@ -120,25 +134,24 @@ function sheet(t, vol, work) {
 }
 /**
  * La fiche, chaque source à son rythme : onPart reçoit ce qui est connu, dès que c'est connu. ov absent : le résumé n'est pas encore là.
+ * Un résumé anglais s'affiche s'il arrive avant le français, qui le remplace ensuite ; more : le français peut encore venir.
  * late : une source n'a pas répondu à temps. Échoue seulement si aucune n'a répondu.
  */
 export async function details(t, onPart) {
-  let vol = null, work = null, text = {};
-  const give = (more) => { text = { ...text, ...more }; const d = { ...sheet(t, vol, work), ...text }; onPart?.(d); return d; };
-  const say = (ov) => give({ ov, en: Boolean(ov) && !french(ov) });
+  let vol = null, work = null, text = {}, more = Boolean(key);
+  const give = (x) => { text = { ...text, ...x }; const d = { ...sheet(t, vol, work), ...text, more }; onPart?.(d); return d; };
+  const say = (ov) => (ov && (!text.ov || (text.en && french(ov))) ? give({ ov, en: !french(ov) }) : give());
+  const read = (w) => within(blurb(w), PATIENCE.blurb).then((r) => { if (r.v) say(r.v); return r; });
   // Sans clé Google, le résumé passe devant dans la file d'Open Library (une demande par seconde) : c'est lui qu'on attend à l'écran.
-  const soon = !key && t.w ? within(blurb(t.w), PATIENCE.blurb) : null;
-  const first = within(googleOf(t), PATIENCE.google).then((r) => { vol = r.v ?? null; const ov = plain(vol?.volumeInfo.description); if (ov) say(ov); else give(); return r; });
+  const soon = !key && t.w ? read(t.w) : null;
+  const first = within(googleOf(t), PATIENCE.google).then((r) => { vol = r.v ?? null; more = false; say(told(vol)); return r; });
   const other = within(openOf(t), PATIENCE.work).then((r) => { work = r.v ?? null; give(); return r; });
-  // Google n'a pas de résumé : celui d'Open Library, sans attendre sa fiche quand la carte donne déjà l'œuvre.
-  const blurbed = first.then(async () => {
+  const blurbed = soon ?? Promise.race([first, new Promise((ok) => { setTimeout(ok, PATIENCE.head); })]).then(async () => {
     if (text.ov) return {};
-    if (soon) return soon;
     const w = t.w ?? ((await other).v ? sheet(t, null, work).w : null);
-    return w ? within(blurb(w), PATIENCE.blurb) : {};
-  }).then((r) => { if (r.v) say(r.v); return r; });
+    return w && !text.ov ? read(w) : {};
+  });
   const [a, b, c] = await Promise.all([first, other, blurbed]);
   if (!text.ov && !c.v && !vol && !work) throw a.err ?? b.err ?? c.err ?? new Error('trop long');
-  const late = !text.ov && !c.v && [a, b, c].some((r) => r.late || r.err);
-  return text.ov ? give() : give({ late, ov: c.v ?? '', en: Boolean(c.v) && !french(c.v) });
+  return text.ov ? give() : give({ late: [a, b, c].some((r) => r.late || r.err), ov: '', en: false });
 }

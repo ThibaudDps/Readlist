@@ -35,10 +35,11 @@ function Circle({ t }) {
 /** Le résumé à venir : la place qu'il prendra. */
 const Lines = () => <section><h2>Résumé</h2><div class="bones lines" role="status" aria-label="Chargement">{Array(7).fill(0).map((_, i) => <i key={i} />)}</div></section>;
 function Summary({ d }) {
-  const [all, setAll] = useState(false), long = d.ov.length > 420;
+  const [all, setAll] = useState(false), [room, setRoom] = useState(false), long = d.ov.length > 420;
+  if (d.en && d.more && !room) setRoom(true); // le français va peut-être remplacer l'anglais : sa place est gardée, la suite ne bouge pas
   return (
-    <section><h2>Résumé{d.en && <small class="soft"> en anglais</small>}</h2>
-      {d.ov ? <><p class={long && !all ? 'text clamp' : 'text'}>{d.ov}</p>{long && !all && <button class="link" onClick={() => setAll(true)}>Lire la suite</button>}</> : <p class="soft">{d.late ? 'Le résumé met trop de temps à arriver. Rouvre la fiche dans un moment.' : 'Pas de résumé pour ce livre'}</p>}</section>
+    <section class={room ? 'room' : ''}><h2>Résumé{d.en && <small class="soft"> en anglais{d.more && ', recherche du français'}</small>}</h2>
+      {d.ov ? <><p key={d.en ? 'en' : 'fr'} class={long && !all ? 'text clamp' : 'text'}>{d.ov}</p>{long && !all && <button class="link" onClick={() => setAll(true)}>Lire la suite</button>}</> : <p class="soft">{d.late ? 'Le résumé met trop de temps à arriver. Rouvre la fiche dans un moment.' : 'Pas de résumé pour ce livre'}</p>}</section>
   );
 }
 const date = (d) => (/^\d{4}-\d\d-\d\d$/.test(d) ? new Date(`${d}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : d.slice(0, 4));

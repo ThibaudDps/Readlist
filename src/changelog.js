@@ -1,6 +1,7 @@
 // À chaque mise en ligne : ajouter une version en haut, avec des lignes courtes et sans jargon.
 export const CHANGELOG = [
   { v: '0.10.0', items: ['Donner son avis : le suivant arrive presque trois fois plus vite', '« Annuler » plus visible, et proposé partout : avis, listes, recos envoyées, noms'] },
+  { v: '0.9.4', items: ['Fiches : le résumé anglais s’affiche en attendant, puis passe au français', 'Le résumé français est cherché dans plus d’éditions'] },
   { v: '0.9.3', items: ['Fiches plus rapides : le livre s’affiche tout de suite, le reste arrive ensuite.'] },
   { v: '0.9.2', items: ['Recos plus variées : un livre n\'apparaît qu\'une fois, et un auteur ne remplit plus le début d\'une rangée'] },
   { v: '0.9.1', items: ['Profil : « Mes autres applis » est maintenant en bas, avant les réglages'] },
