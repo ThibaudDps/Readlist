@@ -1,13 +1,14 @@
 # Suivi
 
 ## État
-v0.1.0 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
+v0.2.0 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
 
 ## Décisions
 - Pas de Match : réservé à Gamelist.
 - Comme Watchlist : pas de compte, un prénom et un lien d'invitation qui vaut mot de passe, avis en trois niveaux, même style.
 - « Pour toi » en deux vues, par style et par auteur, dès un livre aimé. Chaque rangée dit quel livre l'explique.
-- Logo : livre ouvert jaune, marque-page blanc.
+- Logo : livre ouvert vert doux, marque-page blanc.
+- Une couleur par appli : Watchlist jaune, Readlist vert doux (`--hot` dans `src/style.css`), Gamelist violet plus tard.
 - Projet Firebase séparé de celui de Watchlist.
 - Commun extrait dans `core/`, ici. Watchlist n'est pas touchée : elle est utilisée, et la convertir n'apporterait rien de visible.
 - Deux catalogues : Open Library (sans clé : styles, auteurs, popularité) et Google Livres (clé du groupe, facultative : résumés français, parutions récentes).

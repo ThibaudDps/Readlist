@@ -19,4 +19,4 @@ Petite appli installable (Android, iPhone) pour partager ses lectures entre proc
 - Watchlist vit sur la même adresse web : tout stockage local porte `APP.id`.
 - Jamais de clé Google Livres ni de code de groupe dans le dépôt : il est public.
 - Toute fonction de `src/lib/catalog.js` appelée par un écran existe aussi dans `src/demo/index.js`.
-- Interface sobre : fond sombre, accent jaune, peu de texte, échelle unique en haut de `core/base.css`. Rien ne bouge sous le doigt.
+- Interface sobre : fond sombre, accent vert doux, peu de texte, échelle unique en haut de `core/base.css`. Rien ne bouge sous le doigt.
