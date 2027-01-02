@@ -15,6 +15,8 @@ const run = async (mode, fn) => {
     r.onerror = () => ko(r.error);
   });
 };
+/** Lire une valeur gardée, sans regarder son âge. */
+export const peek = (key) => run('readonly', (s) => s.get(key)).then((h) => h?.v, () => null);
 const flying = new Map();
 /**
  * Ce qui est déjà sur le téléphone s'affiche tout de suite. S'il est périmé, on le rafraîchit derrière, pour la fois d'après.

@@ -5,3 +5,5 @@
 .text{white-space:pre-line}
 .clamp{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
 .name small{display:block;font-weight:500;color:#d5d5dd;margin-top:4px}
+/* Résumé anglais que le français va remplacer : la hauteur d'un long résumé replié, pour que la suite ne bouge pas. */
+.room .text{min-height:7lh}.room .text:last-child{min-height:calc(7lh + 44px + var(--m))}.room .text:not(.clamp,:last-child){min-height:0}.room .text{animation:bones .2s both}
