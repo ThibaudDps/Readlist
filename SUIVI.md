@@ -1,7 +1,7 @@
 # Suivi
 
 ## État
-v0.3.0 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
+v0.3.1 : Explorer, Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
 
 ## Décisions
 - Pas de Match : réservé à Gamelist.

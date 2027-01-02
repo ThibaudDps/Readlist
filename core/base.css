@@ -23,11 +23,11 @@ section{display:grid;gap:var(--m);grid-template-columns:minmax(0,1fr)}main>secti
 nav{position:fixed;z-index:2;inset:auto 0 0;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding:4px 8px calc(4px + var(--safe-b))}
 nav button{position:relative;flex:1;max-width:160px;min-height:56px;display:grid;justify-items:center;align-content:center;gap:4px;font-size:12px;font-weight:650;color:var(--soft)}nav button[aria-current]{color:var(--hot)}nav .icon{width:22px;height:22px}
 nav i{position:absolute;top:4px;left:calc(50% + 7px);min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--hot);color:var(--hot-ink);font:700 11px/16px 'Archivo Variable',sans-serif;text-align:center}
-.layer{position:fixed;inset:0;z-index:5;background:var(--bg);animation:in .16s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.layer{position:fixed;inset:0;z-index:5;background:var(--bg)}.plain .layer{animation:in .16s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
 .screen{height:100%;max-width:760px;margin:auto;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--pad) calc(32px + var(--safe-b));display:grid;align-content:start;gap:var(--m);grid-template-columns:minmax(0,1fr)}
 .bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(8px + var(--safe-t)) 0 8px;background:var(--bg);font-weight:600}
-.layer.sheeted{background:none;animation:none}.low{height:100%;display:grid;align-items:end;background:#0a0a0fb8}
-.panel{background:var(--up);border-radius:var(--r-l) var(--r-l) 0 0;padding:var(--l) var(--pad) calc(var(--l) + var(--safe-b));display:grid;gap:var(--m);max-height:80vh;overflow-y:auto;width:100%;max-width:760px;margin:auto auto 0;animation:in .18s ease-out}
+.layer.sheeted{background:none;animation:none}.plain .panel{animation:in .18s ease-out}.low{height:100%;display:grid;align-items:end;background:#0a0a0fb8}
+.panel{background:var(--up);border-radius:var(--r-l) var(--r-l) 0 0;padding:var(--l) var(--pad) calc(var(--l) + var(--safe-b));display:grid;gap:var(--m);max-height:80vh;overflow-y:auto;width:100%;max-width:760px;margin:auto auto 0}
 .empty{display:grid;gap:16px;justify-items:center;text-align:center;padding:40px 12px;color:var(--soft)}.empty h2{color:var(--ink)}
 
 /* Commandes */
