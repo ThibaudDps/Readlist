@@ -1,7 +1,7 @@
 # Suivi
 
 ## État
-v0.5.0 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
+v0.6.0 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Biblio, fiche, page auteur, page style.
 
 ## Décisions
 - Pas de Match : réservé à Gamelist.
@@ -13,7 +13,7 @@ v0.5.0 : Explorer (Livres, BD, Mangas), Recos (Pour toi, Reçues, Envoyées), Bi
 - Style validé par Thibaud sur maquette, comme Watchlist (v0.3.0) : police Archivo (large, plus étroite au-delà de 20 caractères sur la fiche), trois écarts seulement (8, 16, 32), un geste par icône, repère d'onglet qui glisse, couverture touchée qui devient la fiche.
 - Mouvements coupés si le téléphone demande moins d'animations, et pas d'animation en double quand le téléphone anime déjà le retour.
 - Tout membre peut renommer le groupe, avec le crayon à côté du nom dans le profil (demandé par Thibaud, v0.4.0). Le nom change chez tous, le lien d'invitation reste le même.
-- « Pour toi » (demandé par Thibaud, v0.5.0) : « Ton avis » en haut, repliable, avec le nombre de livres à noter ; les recos se mettent à jour en direct juste en dessous. Un livre noté garde sa place jusqu'à la fermeture du bloc. Ouvert d'office tant qu'il n'y a aucune reco.
+- « Pour toi » (demandé par Thibaud, v0.5.0) : « Ton avis » en haut, repliable, avec le nombre de livres à noter ; les recos se mettent à jour en direct juste en dessous. Noter à la chaîne (demandé par Thibaud, v0.6.0) : la carte notée glisse dessous et la suivante prend sa place, cinq à la fois, hauteur fixe avec un fondu en bas. « Annuler » est un choix de Claude. Ouvert d'office tant qu'il n'y a aucune reco.
 - Livres / BD / Mangas (validé par Thibaud, v0.5.0) : séparés par l'éditeur français autant que par le sujet (`KINDS` dans `src/lib/books.js`), car Open Library classe en BD des romans adaptés. Pas d'onglet Jeunesse ni Essais : la source y mélange romans adultes et jeunesse, ils restent des styles.
 - Projet Firebase séparé de celui de Watchlist.
 - Commun extrait dans `core/`, ici. Watchlist n'est pas touchée : elle est utilisée, et la convertir n'apporterait rien de visible.
