@@ -57,6 +57,13 @@ await B.tapText('Recos', 'nav button'); await B.tapText('Envoyées', '.kinds but
 await A.tapText('Pour toi', '.kinds button'); await A.see('Science-fiction'); await A.see('comme Livre 0'); await A.waitForSelector('.rail .open');
 assert.ok(!(await A.$('.rail [aria-label^="Livre 0,"]')), 'livre lu recommandé'); await A.tapText('Par auteur', '.chip'); await A.see('Paul Pair'); await A.waitForSelector('.rail [aria-label^="Livre 2,"]'); assert.ok(!(await A.$('.rail [aria-label^="Livre 1,"]'))); step('recos par style et par auteur');
 
+await B.tapText('Explorer', 'nav button'); for (const n of [3, 4, 5, 6, 7, 8, 9]) { await B.evaluate((t) => document.querySelector(`.grid [aria-label^="Lu : ${t}"]`).click(), `Livre ${n}`); await wait(80); }
+await B.tapText('Recos', 'nav button'); await B.tapText('Pour toi', '.kinds button'); await B.waitForSelector('.views[open] .rate'); assert.ok(!(await B.$('.rail')));
+const places = () => B.$$eval('.views li', (l) => l.map((e) => [e.querySelector('b').textContent, Math.round(e.getBoundingClientRect().y)].join()).join(' ')), were = await places();
+for (const i of [0, 1, 2]) { await B.evaluate((n) => document.querySelectorAll('.views .rate')[n].lastElementChild.click(), i); await wait(300); assert.equal(await places(), were); }
+await B.waitForSelector('.views[open] ~ section .rail .open'); await B.tapText('Voir plus', '.views .more'); assert.equal(await B.$$eval('.views li', (l) => l.length), 7); assert.ok((await places()).replace(/,-?\d+/g, '').startsWith(were.replace(/,-?\d+/g, '')));
+await B.tapText('Ton avis', 'summary'); await wait(200); await B.tapText('Ton avis', 'summary'); await wait(200); assert.equal(await B.$$eval('.views li', (l) => l.length), 4); step('avis à la suite : la liste ne bouge pas, les recos arrivent en dessous'); await B.tapText('Explorer', 'nav button');
+
 await B.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await B.reload(); await B.waitForSelector('#recherche'); await wait(500);
 await B.setOfflineMode(true); down = true; s.close(); s.closeAllConnections();
 await B.reload(); await B.see('Hors ligne'); await B.tapText('Livre 0', '.grid .open'); await B.see('Le résumé est en français'); await B.tapText('À lire', '.acts button'); await wait(300); step('hors ligne : ouverture, fiche déjà vue, modification');

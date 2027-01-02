@@ -42,6 +42,38 @@ export const STYLES = [
   { id: 'theatre', n: 'Théâtre', q: ['french drama', 'drama, general', 'tragedies', 'comedies', 'plays'], only: true, re: /^drama$|theater|theatre|plays/ },
   { id: 'roman', n: 'Roman', q: ['fiction'], re: /fiction|roman\b|novel/ },
 ];
+/* ---------- Livres, BD, mangas ---------- */
+// Open Library classe en BD tout roman adapté un jour en BD : l'éditeur français tranche.
+// styles : ceux qui ramènent assez de titres, vérifié le 2027-01-02.
+// sure : n'éditent que ça, même sans sujet renseigné. mixed : éditent aussi des romans, le sujet doit alors le confirmer.
+export const KINDS = [
+  { id: 'livre', n: 'Livres' },
+  { id: 'bd', n: 'BD', sure: ['Dargaud', 'Dupuis', 'Lombard', 'Albert René', 'Urban Comics', 'Bamboo', 'Fluide glacial', 'Rue de Sèvres', 'Futuropolis', "L'Association"],
+    mixed: ['Glénat', 'Delcourt', 'Soleil', 'Panini', 'Casterman', 'Flammarion', 'Denoël', 'Gallimard', 'Humanoïdes Associés', 'Ankama', 'Cornélius', 'Vertige graphic', 'Audie'],
+    styles: ['jeunesse', 'fantasy', 'sf', 'bio'] },
+  { id: 'manga', n: 'Mangas', sure: ['Kana', 'Pika', 'Ki-oon', 'Kurokawa', 'Glénat Manga'], mixed: ['Glénat', 'Delcourt', 'Tonkam', 'Soleil', 'Panini', 'Kazé', 'Crunchyroll', 'Nobi nobi', 'Doki-doki', 'Akata'], styles: ['fantasy', 'sf'] },
+];
+export const kindOf = (t) => (t.g?.includes('manga') ? 'manga' : t.g?.[0] === 'bd' ? 'bd' : 'livre');
+/** Garde ce qui est bien du type demandé. Un livre sans sujet ne vient que d'un éditeur sûr : il en est. */
+export function ofKind(list, kind) {
+  if (kind === 'livre') return list.filter((t) => kindOf(t) === 'livre');
+  const ok = (t) => !t.g.length || kindOf(t) === kind || (kind === 'manga' && t.g[0] === 'bd');
+  return list.filter(ok).map((t) => ({ ...t, g: [kind, ...t.g.filter((g) => g !== 'bd' && g !== 'manga')] }));
+}
+const TOME = /[\s,:.–-]*[([]?\s*(?:\b(?:tome|volume|vol|t)\b\.?\s*|\bt(?=\d)|(?<=[\s,(]))(\d+)\b.*$/i;
+const series = (t) => { const s = norm(t.ti.replace(TOME, '')); return s || norm(t.ti); };
+const tome = (t) => +(t.ti.match(TOME)?.[1] ?? 0);
+/** Une carte par série et deux par auteur : sans ça, One Piece remplit la page. first : montre le premier tome trouvé. */
+export function thin(list, first) {
+  const all = new Map(), by = new Map();
+  for (const t of list) {
+    const s = series(t), a = norm(t.au).split(' ').at(-1), old = all.get(s);
+    if (old) { if (first && tome(t) < tome(old)) all.set(s, t); continue; }
+    if ((by.get(a) ?? 0) >= 2) continue;
+    by.set(a, (by.get(a) ?? 0) + 1); all.set(s, t);
+  }
+  return [...all.values()];
+}
 /** Ce qu'Open Library a trouvé pour un style, sans les livres où il n'est qu'anecdotique ; ceux dont c'est le style principal d'abord. */
 export function ofStyle(list, s) {
   if (s.id === 'roman') return list; // trop vague pour trier
@@ -55,7 +87,7 @@ export const styleName = (id) => STYLES.find((s) => s.id === id)?.n ?? id;
  */
 export function stylesOf(subjects = []) {
   const all = subjects.map(norm);
-  const hits = STYLES.map((s) => [s.id, all.filter((x) => s.re.test(x)).length]).filter(([, n]) => n);
+  const hits = STYLES.map((s) => [s.id, all.filter((x) => s.re.test(x)).length]).filter(([id, n]) => n && !(id === 'bd' && n * 10 < all.length)); // une BD a au moins un sujet sur dix qui le dit ; en dessous, c'est un roman adapté
   const precise = hits.filter(([id]) => id !== 'roman').sort((a, b) => b[1] - a[1]).filter(([, n], _, l) => n * 3 > l[0][1]).slice(0, 3).map(([id]) => id);
   return precise.length ? precise : hits.map(([id]) => id);
 }

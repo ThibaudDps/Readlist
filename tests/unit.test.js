@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keyOf, tidy, relevant, ofStyle, STYLES, stylesOf, fromOL, fromGoogle, listGoogle, unique, weave, peopleIn, plain, french } from '../src/lib/books.js';
+import { keyOf, kindOf, ofKind, thin, tidy, relevant, ofStyle, STYLES, stylesOf, fromOL, fromGoogle, listGoogle, unique, weave, peopleIn, plain, french } from '../src/lib/books.js';
 import { topAuthors, topStyles } from '../src/lib/taste.js';
 import { level, liked } from '../core/levels.js';
 import { since } from '../core/since.js';
@@ -71,6 +71,18 @@ test('vraies réponses d’Open Library : mentions d’édition, noms non latins
   assert.deepEqual(stylesOf(noisy), ['sf']);
   const polar = STYLES.find((s) => s.id === 'polar'), bd = STYLES.find((s) => s.id === 'bd'), l = [{ k: 1, ti: 'A', g: ['sf', 'polar'] }, { k: 2, ti: 'B', g: ['polar'] }, { k: 3, ti: 'C', g: ['sf', 'bd'] }];
   assert.deepEqual(ofStyle(l, polar).map((x) => x.k), [2, 1]); assert.deepEqual(ofStyle(l, bd), []);
+});
+test('livres, BD, mangas : bien séparés, une carte par série', () => {
+  const comics = (n, all) => stylesOf([...Array(n).fill('Graphic novels'), ...Array(all - n).fill('Voyage')]);
+  assert.deepEqual(comics(3, 50), ['roman']); assert.deepEqual(comics(10, 62), ['bd']); // L'Alchimiste, Persepolis
+  const l = [{ ti: 'A', g: ['sf'] }, { ti: 'B', g: ['bd', 'bio'] }, { ti: 'C', g: ['bd', 'fantasy', 'manga'] }, { ti: 'D', g: [] }];
+  assert.deepEqual(l.map(kindOf), ['livre', 'bd', 'manga', 'livre']);
+  assert.deepEqual(ofKind(l, 'livre').map((t) => t.ti), ['A', 'D']); assert.deepEqual(ofKind(l, 'bd').map((t) => t.g), [['bd', 'bio'], ['bd']]);
+  assert.deepEqual(ofKind([l[2]], 'manga')[0].g, ['manga', 'fantasy']);
+  const m = ['One Piece, tome 4', 'Naruto t.33', 'ONE PIECE 102', 'One Piece, tome 1', 'Berserk - Tome 01', 'A Silent Voice T02', 'A Silent Voice T01', 'Vinland Saga (1)', 'XIII'].map((ti) => ({ ti, au: ti }));
+  assert.deepEqual(thin(m, true).map((t) => t.ti), ['One Piece, tome 1', 'Naruto t.33', 'Berserk - Tome 01', 'A Silent Voice T01', 'Vinland Saga (1)', 'XIII']);
+  assert.equal(thin(m)[0].ti, 'One Piece, tome 4');
+  assert.equal(thin(['La Serpe d’or', 'Astérix gladiateur', 'Le Devin'].map((ti) => ({ ti, au: 'René Goscinny' }))).length, 2);
 });
 test('recherche : les notices hors sujet partent, sauf s’il n’y a qu’elles', () => {
   const l = [{ ti: 'Pars vite et reviens tard', au: 'Fred Vargas' }, { ti: '1500 mots par heure', au: 'X' }, { ti: 'Shining', alt: 'The Shining', au: 'Stephen King' }];

@@ -102,6 +102,7 @@ nav i{position:absolute;top:4px;left:calc(50% + 7px);min-width:16px;height:16px;
 .fold{border-top:1px solid var(--line)}.fold+.fold{margin-top:calc(var(--l)*-1)}summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font-weight:600}.fold>summary{justify-content:space-between;font-size:19px;list-style:none}.fold>summary::-webkit-details-marker{display:none}.fold>summary .icon{color:var(--soft)}.fold[open]>summary .icon{rotate:180deg}
 dl{margin:0 0 16px;display:grid;gap:12px}dl div{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:12px}dt{color:var(--soft)}dd{margin:0}
 .done{align-content:center;justify-items:center;text-align:center}.done .cover{width:120px}
+.views{border-top:0;border-bottom:1px solid var(--line)}.views[open]{padding-bottom:var(--m)}.views>summary small{margin-left:var(--s);font-size:13px;font-weight:600;letter-spacing:0;font-stretch:100%}.views>.more{display:block;margin:var(--s) auto 0}
 details:not(.fold){display:grid;gap:14px}details:not(.fold)>*+*{margin-top:12px}.seasons details>*+*{margin-top:0}footer{font-size:13px}
 .welcome{height:100dvh;align-content:center;max-width:420px;gap:16px}.welcome h1{font-size:30px}.welcome .lead{color:var(--soft);margin-bottom:12px}.welcome form{display:grid;gap:18px}
 

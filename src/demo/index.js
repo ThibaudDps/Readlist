@@ -1,5 +1,5 @@
 // Catalogue d'exemple et groupe fictif : aucune requête réseau.
-import { keyOf, norm, peopleIn } from '../lib/books.js';
+import { keyOf, kindOf, norm, peopleIn } from '../lib/books.js';
 // titre | auteur | année | styles | note | résumé
 const RAW = `Dune|Frank Herbert|1965|sf,classique|4.3|Sur la planète de sable Arrakis, seule source de l'Épice, le jeune Paul Atréides doit survivre à la chute de sa famille.
 La Horde du Contrevent|Alain Damasio|2004|fantasy,sf|4.4|Vingt-trois hommes et femmes remontent à pied, face au vent, un monde dont personne n'a jamais vu l'extrémité.
@@ -26,6 +26,10 @@ Au revoir là-haut|Pierre Lemaitre|2013|histo|4.2|Deux rescapés de la Grande Gu
 Persepolis|Marjane Satrapi|2000|bd,bio|4.3|Une enfance à Téhéran pendant la révolution, racontée en noir et blanc par celle qui l'a vécue.
 Maus|Art Spiegelman|1986|bd,bio|4.5|Un dessinateur fait raconter à son père, survivant d'Auschwitz, ce qu'il a traversé.
 Une vie|Simone Veil|2007|bio,histoire|4.4|De Nice à Auschwitz, puis à la tribune de l'Assemblée : Simone Veil raconte son parcours.
+Astérix le Gaulois|René Goscinny|1961|bd,jeunesse|4.4|Un petit village gaulois résiste encore à l'envahisseur grâce à une potion magique.
+Blacksad|Juan Díaz Canales|2000|bd,polar|4.5|Un chat détective enquête dans une Amérique des années cinquante peuplée d'animaux.
+One Piece, tome 1|Eiichirō Oda|1997|manga,fantasy|4.6|Luffy prend la mer pour devenir le roi des pirates.
+Fullmetal Alchemist, tome 1|Hiromu Arakawa|2001|manga,fantasy|4.6|Deux frères alchimistes paient très cher d'avoir voulu ramener leur mère.
 Sapiens|Yuval Noah Harari|2011|histoire,sciences|4.3|Comment une espèce de singe parmi d'autres a pris le contrôle de la planète.`;
 const ALL = RAW.split('\n').map((l) => {
   const [ti, au, y, g, v, ov] = l.split('|');
@@ -41,8 +45,8 @@ export const search = async (q) => {
   return wait({ titles, people: peopleIn(titles, q) });
 };
 const SORT = { popular: () => 0, best: (a, b) => b.v - a.v, recent: (a, b) => b.y - a.y };
-export const browse = ({ style, from, to, sort = 'popular', page = 1 }) => wait(ALL.filter((t) => (!style || t.g.includes(style)) && (!from || t.y >= from) && (!to || t.y <= to)).sort(SORT[sort]).slice((page - 1) * PAGES, page * PAGES));
-export const fresh = async ({ style }) => ALL.filter((t) => t.y > 2000 && (!style || t.g.includes(style))).sort(SORT.recent).slice(0, 6);
+export const browse = ({ style, kind = ['bd', 'manga'].includes(style) ? style : 'livre', from, to, sort = 'popular', page = 1 }) => wait(ALL.filter((t) => kindOf(t) === kind && (!style || t.g.includes(style)) && (!from || t.y >= from) && (!to || t.y <= to)).sort(SORT[sort]).slice((page - 1) * PAGES, page * PAGES));
+export const fresh = async ({ kind = 'livre', style }) => ALL.filter((t) => kindOf(t) === kind && t.y > 1999 && (!style || t.g.includes(style))).sort(SORT.recent).slice(0, 6);
 export const author = async ({ n }) => wait({ n, i: null, list: ALL.filter((t) => t.au === n) });
 export const details = async (t) => {
   const d = ALL.find((x) => x.k === t.k);
