@@ -1,5 +1,6 @@
 // À chaque mise en ligne : ajouter une version en haut, avec des lignes courtes et sans jargon.
 export const CHANGELOG = [
+  { v: '0.9.3', items: ['Fiches plus rapides : le livre s’affiche tout de suite, le reste arrive ensuite.'] },
   { v: '0.9.2', items: ['Recos plus variées : un livre n\'apparaît qu\'une fois, et un auteur ne remplit plus le début d\'une rangée'] },
   { v: '0.9.1', items: ['Profil : « Mes autres applis » est maintenant en bas, avant les réglages'] },
   { v: '0.9.0', items: ['Ton profil mène à Watchlist et Gamelist', 'Propose ton autre groupe aux tiens : ils le rejoignent en un appui, prénom déjà rempli'] },

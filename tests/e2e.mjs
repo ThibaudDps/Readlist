@@ -13,7 +13,7 @@ try { fs.writeFileSync('src/changelog.js', cl.replace('[\n', "[\n  { v: '9.9.9',
 
 const docs = Array.from({ length: 12 }, (_, i) => ({ key: `/works/OL${i}W`, title: `Livre ${i}`, author_name: [i % 2 ? 'Ana Impair' : 'Paul Pair'], author_key: [`OL${i % 2}A`], first_publish_year: 2000 + i, cover_i: -1, subject: ['Science fiction'], ratings_average: 4.26, ratings_count: 50 }));
 const asked = [];
-let down = false;
+let down = false, slow = null; // slow : promesse qui retient Open Library
 function mock(u) {
   asked.push(u);
   if (u.pathname === '/search.json') {
@@ -29,10 +29,11 @@ function mock(u) {
 const prep = async (b) => {
   const p = await phone(await b.createBrowserContext());
   await p.setRequestInterception(true);
-  p.on('request', (r) => {
+  p.on('request', async (r) => {
     const u = new URL(r.url());
     if (/localhost|127\.0\.0\.1/.test(u.host) || !u.protocol.startsWith('http')) return r.continue().catch(() => {});
     const bad = down || u.searchParams.get('key') === 'fausse';
+    if (slow && u.host === 'openlibrary.org') await slow;
     return r.respond({ status: bad ? down ? 500 : 400 : 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(bad ? {} : mock(u)) });
   });
   return p;
@@ -47,6 +48,9 @@ const link = A.url(); assert.match(link, /#g=[A-Za-z0-9]{22}$/);
 await B.goto(URL0); await B.tapText('invitation'); await B.type('#code', link); await B.tapText('Rejoindre'); await B.see('Ana'); await B.type('#prenom', 'Bea'); await B.tapText('Entrer'); await B.waitForSelector('#recherche'); step('groupe créé, rejoint avec le lien');
 
 await A.tapText('Livre 0', '.grid .open'); await A.see('en anglais'); await A.see('The story'); await A.goBack(); await wait(200); step('sans clé Google : fiche avec résumé anglais signalé');
+let free; slow = new Promise((ok) => { free = ok; }); const place = () => A.evaluate(() => ['.len', '.tags', '.acts', '.mine', '.rest h2'].map((q) => Math.round(document.querySelector(`.film ${q}`).getBoundingClientRect().top)));
+await A.tapText('Livre 11', '.grid .open'); await A.waitForSelector('.film .lines'); await wait(700); const before = await place(); await A.see('2011'); await A.see('Science-fiction'); if (process.env.SHOT) await A.screenshot({ path: `${process.env.SHOT}-1.png` });
+slow = null; free(); await A.see('The story'); await A.see('Place des Libraires'); await wait(300); assert.deepEqual(await place(), before, 'la fiche a bougé'); if (process.env.SHOT) await A.screenshot({ path: `${process.env.SHOT}-2.png` }); await A.goBack(); await wait(200); step('source lente : la fiche est utilisable tout de suite, rien ne bouge ensuite');
 await A.tapText('Groupe et profil'); await A.tapText('Réglages'); await A.type('#cle', 'fausse'); await A.tapText('Enregistrer'); await A.see('Clé refusée');
 await A.evaluate(() => document.querySelector('#cle').select()); await A.type('#cle', 'bonne'); await A.tapText('Enregistrer'); await A.see('Enregistré'); await A.goBack(); await wait(300);
 await B.tapText('Livre 0', '.grid .open'); await B.see('Le résumé est en français'); await B.see('321 pages'); await B.see('Lire un extrait'); assert.ok(asked.some((u) => u.searchParams.get('key') === 'bonne')); step('clé vérifiée, puis partagée avec le groupe');
